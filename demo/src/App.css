@@ -1,0 +1,227 @@
+:root {
+  --page-bg: #263763;
+  --panel-bg: #d3d4d6;
+  --panel-border: #0f0f0f;
+  --text-dark: #161616;
+  --text-light: #f3f3f3;
+  --accent-red: #9b120c;
+}
+
+body {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  background: #1f1f1f;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+.app-shell {
+  min-height: 100vh;
+  background: #1f1f1f;
+  padding: 28px;
+}
+
+.page-frame {
+  max-width: 1260px;
+  margin: 0 auto;
+  background: var(--page-bg);
+  min-height: calc(100vh - 56px);
+  padding: 28px 28px 56px;
+}
+
+.hero-header {
+  margin-bottom: 34px;
+}
+
+.hero-title {
+  color: var(--text-light);
+  font-size: 4.5rem;
+  line-height: 1;
+  font-weight: 500;
+  margin: 0 0 12px;
+}
+
+.hero-subtitle {
+  color: var(--text-light);
+  font-size: 1.15rem;
+  margin: 0;
+}
+
+.content-panel {
+  background: var(--panel-bg);
+  border: 4px solid var(--panel-border);
+  color: var(--text-dark);
+  box-sizing: border-box;
+}
+
+.intro-panel {
+  padding: 18px 16px 10px;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.intro-text {
+  font-size: 1rem;
+  line-height: 1.5;
+  margin-bottom: 16px;
+}
+
+.intro-centered {
+  text-align: center;
+}
+
+.city-card-panel {
+  padding: 22px 20px 28px;
+  max-width: 350px;
+  margin: 0 auto;
+}
+
+.city-card-title {
+  font-size: 1.05rem;
+  line-height: 1.2;
+  margin-bottom: 18px;
+}
+
+.page-link-text {
+  color: var(--text-dark);
+  text-decoration: none;
+}
+
+.page-link-text:hover {
+  text-decoration: underline;
+}
+
+.map-link-wrapper {
+  display: block;
+  text-decoration: none;
+}
+
+.city-map-image {
+  width: 100%;
+  height: 205px;
+  object-fit: cover;
+  display: block;
+  margin-bottom: 28px;
+  border: none;
+}
+
+.kpi-red-text {
+  color: var(--accent-red);
+  font-size: 1.15rem;
+  line-height: 1.35;
+  min-height: 70px;
+}
+
+.detail-panel {
+  padding: 28px 42px 36px;
+  max-width: 1095px;
+  margin: 0 auto;
+}
+
+.detail-top-row {
+  display: flex;
+  gap: 56px;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.detail-left {
+  flex: 1 1 580px;
+}
+
+.detail-right {
+  flex: 0 0 300px;
+  padding-top: 86px;
+}
+
+.detail-title {
+  font-size: 2rem;
+  margin-bottom: 26px;
+  font-weight: 500;
+}
+
+.detail-map-image {
+  width: 100%;
+  max-width: 600px;
+  height: auto;
+  display: block;
+}
+
+.red-side-block {
+  color: var(--accent-red);
+  margin-bottom: 54px;
+}
+
+.red-side-heading {
+  font-size: 1rem;
+  margin-bottom: 6px;
+}
+
+.red-bullet-list {
+  margin: 0;
+  padding-left: 32px;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+.extra-block {
+  margin-top: 28px;
+}
+
+.back-link {
+  color: var(--text-dark);
+  text-decoration: none;
+  font-size: 0.95rem;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 992px) {
+  .hero-title {
+    font-size: 3.4rem;
+  }
+
+  .detail-right {
+    flex: 1 1 100%;
+    padding-top: 12px;
+  }
+
+  .detail-panel {
+    padding: 22px 24px 28px;
+  }
+
+  .detail-top-row {
+    gap: 24px;
+  }
+}
+
+@media (max-width: 768px) {
+  .app-shell {
+    padding: 12px;
+  }
+
+  .page-frame {
+    padding: 20px 16px 32px;
+  }
+
+  .hero-title {
+    font-size: 2.8rem;
+  }
+
+  .hero-subtitle {
+    font-size: 1rem;
+  }
+
+  .city-card-panel {
+    max-width: 100%;
+  }
+
+  .intro-panel {
+    padding: 16px 12px 8px;
+  }
+}
