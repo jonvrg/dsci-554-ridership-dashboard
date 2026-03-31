@@ -1,16 +1,60 @@
-# React + Vite
+# TransitVis Demo
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+This folder contains the technical skeleton demo for **TransitVis**, an interactive visualization system for comparing public transportation across major cities.
 
-Currently, two official plugins are available:
+## Overview
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+The demo is built with **React + Bootstrap** and includes:
 
-## React Compiler
+- A homepage comparing **New York City**, **Los Angeles**, and **London**
+- Placeholder maps and KPI cards for each city
+- A detailed **Los Angeles deep dive page**
+- Cross-city highlights and quick insights
+- Routing between pages using React Router
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+This is an early demonstration of the layout and interaction structure.
 
-## Expanding the ESLint configuration
+## Demo Pages
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- **Home Page**
+  - Intro panel, Three city comparison cards, KPI overview for each city, Cross-city highlights, Quick insights
+
+- **Detail Pages**
+  - Los Angeles
+  - New York City (Extra Time)
+  - London (Extra Time)
+
+Each detail page contains:
+- A larger city map
+- Toggle / legend placeholders
+- Additional placeholder layers
+- Navigation back to the homepage
+
+## Screenshots
+
+### Home Page
+![Home](./public/home-demo.png)
+
+### Comparison Section
+![Comparison](./public/comparison-demo.png)
+
+### Los Angeles Detail
+![LA](./public/la-detail-demo.png)
+
+## How to Run
+
+1. Go to the demo folder:
+    cd demo
+
+2. Install dependencies:
+    npm install
+
+3. Start the development server:
+    npm run dev
+
+4. Open the local URL shown in the terminal (usually http://localhost:5173)
+
+## Technologies Used (Skeleton Demo)
+- React, React Router
+- Bootstrap
+- Vite

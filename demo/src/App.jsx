@@ -11,7 +11,8 @@ const cityCards = [
       { label: "Avg Wait Time", value: "4.8", unit: " min" },
       { label: "Daily Ridership", value: "3.6", unit: " M" },
     ],
-    summary: "Strong network coverage and high ridership, with relatively short average wait times.",
+    summary:
+      "Strong network coverage and high ridership, with relatively short average wait times.",
   },
   {
     name: "Los Angeles City",
@@ -23,7 +24,8 @@ const cityCards = [
       { label: "Avg Wait Time", value: "8.7", unit: " min" },
       { label: "Daily Ridership", value: "1.1", unit: " M" },
     ],
-    summary: "Broader spatial spread but lower transit density, with longer waits and lower ridership.",
+    summary:
+      "Broader spatial spread but lower transit density, with longer waits and lower ridership.",
   },
   {
     name: "London City",
@@ -35,7 +37,8 @@ const cityCards = [
       { label: "Avg Wait Time", value: "5.3", unit: " min" },
       { label: "Daily Ridership", value: "2.9", unit: " M" },
     ],
-    summary: "Balanced system with strong central connectivity, high usage, and competitive service frequency.",
+    summary:
+      "Balanced system with strong central connectivity, high usage, and competitive service frequency.",
   },
 ];
 
@@ -43,7 +46,7 @@ function Header() {
   return (
     <header className="hero-header text-center">
       <h1 className="hero-title">TransitVis</h1>
-      <p className="hero-subtitle">
+      <p className="hero-subtitle mb-0">
         Explore differences between public transportation in large cities.
       </p>
     </header>
@@ -52,18 +55,18 @@ function Header() {
 
 function IntroPanel() {
   return (
-    <section className="content-panel intro-panel">
+    <section className="content-panel intro-panel mx-auto">
       <p className="intro-text">
         TransitVis is an interactive tool for exploring and comparing public
         transportation systems across cities like New York, London, and Los Angeles.
       </p>
 
       <p className="intro-text intro-centered">
-        Observe real-world data to help users understand differences in
-        efficiency, coverage, and ridership.
+        Observe real-world data to understand differences in efficiency,
+        coverage, and ridership.
       </p>
 
-      <p className="intro-text intro-centered">
+      <p className="intro-text intro-centered mb-0">
         Click on the city maps to explore how each public transportation system varies.
       </p>
     </section>
@@ -72,13 +75,15 @@ function IntroPanel() {
 
 function KpiRow({ items }) {
   return (
-    <div className="kpi-grid">
+    <div className="row g-2">
       {items.map((item) => (
-        <div className="kpi-box" key={item.label}>
-          <div className="kpi-label">{item.label}</div>
-          <div className="kpi-value">
-            {item.value}
-            <span className="kpi-unit">{item.unit}</span>
+        <div className="col-12" key={item.label}>
+          <div className="kpi-box">
+            <div className="kpi-label">{item.label}</div>
+            <div className="kpi-value">
+              {item.value}
+              <span className="kpi-unit">{item.unit}</span>
+            </div>
           </div>
         </div>
       ))}
@@ -89,12 +94,12 @@ function KpiRow({ items }) {
 function CityCard({ city }) {
   return (
     <div className="col-xl-4 col-md-6 mb-4">
-      <div className="content-panel city-card-panel h-100">
+      <div className="content-panel city-card-panel h-100 d-flex flex-column">
         <div className="city-card-title">
           {city.name} Map
           <br />
           <Link to={city.detailPath} className="page-link-text">
-            (Page Link)
+            Explore →
           </Link>
         </div>
 
@@ -109,7 +114,7 @@ function CityCard({ city }) {
         <h3 className="kpi-section-title">KPI Overview</h3>
         <KpiRow items={city.kpis} />
 
-        <p className="city-summary-text">{city.summary}</p>
+        <p className="city-summary-text mt-3 mb-0">{city.summary}</p>
       </div>
     </div>
   );
@@ -143,7 +148,7 @@ function ComparisonPanel() {
               <span className="metric-value-text">London</span>
             </div>
 
-            <div className="metric-row">
+            <div className="metric-row border-bottom-0 pb-0">
               <span className="metric-name">Largest Improvement Opportunity</span>
               <span className="metric-value-text">Los Angeles</span>
             </div>
@@ -153,7 +158,7 @@ function ComparisonPanel() {
         <div className="col-lg-4">
           <div className="content-panel comparison-panel h-100">
             <h3 className="panel-heading">Quick Insights</h3>
-            <ul className="insight-list">
+            <ul className="insight-list mb-0">
               <li>New York performs best on density, frequency, and ridership.</li>
               <li>London remains highly competitive across multiple categories.</li>
               <li>Los Angeles shows lower coverage and longer average waits.</li>
@@ -171,7 +176,7 @@ function ComparisonPanel() {
 function HomePage() {
   return (
     <div className="app-shell">
-      <div className="page-frame">
+      <div className="container page-frame">
         <Header />
         <IntroPanel />
 
@@ -197,17 +202,17 @@ function DetailPage({
 }) {
   return (
     <div className="app-shell">
-      <div className="page-frame">
+      <div className="container page-frame">
         <Header />
 
-        <section className="content-panel detail-panel">
-          <div className="detail-top-row">
-            <div className="detail-left">
+        <section className="content-panel detail-panel mx-auto">
+          <div className="row g-4 align-items-start">
+            <div className="col-lg-7">
               <h2 className="detail-title">{title} Map</h2>
               <img src={image} alt={`${title} map`} className="detail-map-image" />
             </div>
 
-            <div className="detail-right">
+            <div className="col-lg-5">
               <div className="red-side-block">
                 <div className="red-side-heading">Toggles / Legends</div>
                 <ul className="red-bullet-list">
@@ -218,7 +223,7 @@ function DetailPage({
               </div>
 
               <div className="red-side-block extra-block">
-                <div className="red-side-heading">Extra Time:</div>
+                <div className="red-side-heading">Extra Time</div>
                 <ul className="red-bullet-list">
                   {extraItems.map((item) => (
                     <li key={item}>{item}</li>
@@ -226,7 +231,7 @@ function DetailPage({
                 </ul>
               </div>
 
-              <Link to="/" className="back-link">
+              <Link to="/" className="btn btn-outline-dark mt-2">
                 ← Back to comparison page
               </Link>
             </div>
