@@ -4,7 +4,7 @@ const cityCards = [
   {
     name: "New York City",
     shortName: "New York",
-    image: "/nyc-map.jpeg",
+    image: `${import.meta.env.BASE_URL}nyc-map.jpeg`,
     detailPath: "/new-york",
     kpis: [
       { label: "Coverage Score", value: "91", unit: "/100" },
@@ -17,7 +17,7 @@ const cityCards = [
   {
     name: "Los Angeles City",
     shortName: "Los Angeles",
-    image: "/la-map.webp",
+    image: `${import.meta.env.BASE_URL}la-map.webp`,
     detailPath: "/los-angeles",
     kpis: [
       { label: "Coverage Score", value: "68", unit: "/100" },
@@ -30,7 +30,7 @@ const cityCards = [
   {
     name: "London City",
     shortName: "London",
-    image: "/london-map.jpeg",
+    image: `${import.meta.env.BASE_URL}london-map.jpeg`,
     detailPath: "/london",
     kpis: [
       { label: "Coverage Score", value: "89", unit: "/100" },
@@ -246,39 +246,41 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
-      <Route
-        path="/los-angeles"
-        element={
-          <DetailPage
-            title="Los Angeles City"
-            image="/la-map.webp"
-            toggles={["Network", "Ridership", "Coverage"]}
-            extraItems={["Bus Lines, etc."]}
-          />
-        }
-      />
-      <Route
-        path="/new-york"
-        element={
-          <DetailPage
-            title="New York City"
-            image="/nyc-map.jpeg"
-            toggles={["Network", "Ridership", "Coverage"]}
-            extraItems={["Stations", "Accessibility overlays"]}
-          />
-        }
-      />
-      <Route
-        path="/london"
-        element={
-          <DetailPage
-            title="London City"
-            image="/london-map.jpeg"
-            toggles={["Network", "Ridership", "Coverage"]}
-            extraItems={["Underground lines", "Bus routes"]}
-          />
-        }
-      />
+          <Route
+      path="/los-angeles"
+      element={
+        <DetailPage
+          title="Los Angeles City"
+          image={`${import.meta.env.BASE_URL}la-map.webp`}
+          toggles={["Network", "Ridership", "Coverage"]}
+          extraItems={["Bus Lines, etc."]}
+        />
+      }
+    />
+
+    <Route
+      path="/new-york"
+      element={
+        <DetailPage
+          title="New York City"
+          image={`${import.meta.env.BASE_URL}nyc-map.jpeg`}
+          toggles={["Network", "Ridership", "Coverage"]}
+          extraItems={["Stations", "Accessibility overlays"]}
+        />
+      }
+    />
+
+    <Route
+      path="/london"
+      element={
+        <DetailPage
+          title="London City"
+          image={`${import.meta.env.BASE_URL}london-map.jpeg`}
+          toggles={["Network", "Ridership", "Coverage"]}
+          extraItems={["Underground lines", "Bus routes"]}
+        />
+      }
+    />
     </Routes>
   );
 }

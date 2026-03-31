@@ -42,7 +42,7 @@ The demo is built with **React + Bootstrap** and includes:
 3. Start the development server:
     npm run dev
 
-4. Open the local URL shown in the terminal (usually http://localhost:5173)
+4. Open the local URL shown in the terminal (usually http://localhost:5173/project-team-20/)
 
 ## Technologies Used (Skeleton Demo)
 - React, React Router
