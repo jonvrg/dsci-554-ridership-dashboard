@@ -16,7 +16,7 @@
 
 Make sure the links are accessible.
 - [X] [Paper PDF](paper/PreSubmissionReport.pdf) and [Paper Overleaf URL](https://www.overleaf.com/read/tdvhsqkbxydx#24e89d)
-- [X] [Demonstration URL](demo/)
+- [X] [Demonstration URL](https://dsci-554.github.io/project-team-20/#/) and [Demonstration README/Documentation](demo/)
 - [X] [Figma Wireframe](wireframe/)
 - [ ] [YouTube video Link](<youtube-video-url>)
 - [ ] [Presentation URL](<presentation-pdf-url>)
