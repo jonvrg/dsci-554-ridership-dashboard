@@ -1,6 +1,6 @@
 # TransitVis Wireframes
 
-This folder contains the design wireframes for TransitVis, an interactive visualization tool for comparing public transportation systems across cities.
+This folder contains the design wireframes for TransitVis, an interactive visualization tool for comparing public transportation systems.
 
 ## Figma Design
 
@@ -16,26 +16,23 @@ View the full interactive wireframe here:
 ### Los Angeles Deep Dive
 - Detailed view of the Los Angeles transit system
 - Includes map interactions and toggle views:
-  - Network
-  - Ridership
-  - Coverage
+  - Network, Ridership, Coverage
 
 ## Design Highlights
 - Map-first layout to emphasize geographic data
 - Consistent structure across cities for easy comparison
 - Dark theme to reduce visual clutter
-- Simple interactions to support exploration
 
 ## Images
 
 ### Home Page
-![Home](home.png)
+![Home](public/home.png)
 
 ### Los Angeles Page
-![LA](los-angeles.png)
+![LA](public/los-angeles.png)
 
-### New York Page
-![NYC](new-york.png)
+### New York Page (Extra Time)
+![NYC](public/new-york.png)
 
-### London Page
-![London](london.png)
+### London Page (Extra Time)
+![London](public/london.png)
