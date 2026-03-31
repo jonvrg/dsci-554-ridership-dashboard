@@ -1,33 +1,35 @@
 :root {
-  --page-bg: #263763;
-  --panel-bg: #d3d4d6;
-  --panel-border: #0f0f0f;
+  --page-bg: #2e4275;
+  --panel-bg: #d5d6d8;
+  --panel-border: #111111;
   --text-dark: #161616;
-  --text-light: #f3f3f3;
+  --text-light: #f4f4f4;
   --accent-red: #9b120c;
+  --muted-dark: #4a4a4a;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
 }
 
 body {
   margin: 0;
   font-family: Georgia, "Times New Roman", serif;
-  background: #1f1f1f;
-}
-
-#root {
-  min-height: 100vh;
+  background: var(--page-bg);
 }
 
 .app-shell {
   min-height: 100vh;
-  background: #1f1f1f;
+  background: var(--page-bg);
   padding: 28px;
 }
 
 .page-frame {
-  max-width: 1260px;
+  max-width: 1280px;
   margin: 0 auto;
-  background: var(--page-bg);
-  min-height: calc(100vh - 56px);
+  background: transparent;
   padding: 28px 28px 56px;
 }
 
@@ -37,7 +39,7 @@ body {
 
 .hero-title {
   color: var(--text-light);
-  font-size: 4.5rem;
+  font-size: 4.8rem;
   line-height: 1;
   font-weight: 500;
   margin: 0 0 12px;
@@ -58,7 +60,7 @@ body {
 
 .intro-panel {
   padding: 18px 16px 10px;
-  max-width: 1120px;
+  max-width: 1150px;
   margin: 0 auto;
 }
 
@@ -73,8 +75,8 @@ body {
 }
 
 .city-card-panel {
-  padding: 22px 20px 28px;
-  max-width: 350px;
+  padding: 22px 20px 24px;
+  max-width: 360px;
   margin: 0 auto;
 }
 
@@ -103,15 +105,93 @@ body {
   height: 205px;
   object-fit: cover;
   display: block;
-  margin-bottom: 28px;
-  border: none;
+  margin-bottom: 20px;
 }
 
-.kpi-red-text {
+.kpi-section-title {
   color: var(--accent-red);
-  font-size: 1.15rem;
+  font-size: 1.2rem;
+  margin: 0 0 12px;
+  font-weight: 500;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.kpi-box {
+  background: #ececec;
+  border: 2px solid #8c8c8c;
+  padding: 10px 12px;
+}
+
+.kpi-label {
+  font-size: 0.82rem;
+  color: var(--muted-dark);
+  margin-bottom: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.kpi-value {
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--text-dark);
+  line-height: 1.1;
+}
+
+.kpi-unit {
+  font-size: 0.9rem;
+  font-weight: 400;
+  margin-left: 2px;
+}
+
+.city-summary-text {
+  color: var(--accent-red);
+  font-size: 1rem;
   line-height: 1.35;
-  min-height: 70px;
+  margin: 0;
+}
+
+.comparison-section {
+  margin-top: 28px;
+}
+
+.comparison-panel {
+  padding: 18px 18px 16px;
+}
+
+.panel-heading {
+  font-size: 1.25rem;
+  margin: 0 0 16px;
+  color: var(--text-dark);
+}
+
+.metric-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid #8c8c8c;
+  padding: 10px 0;
+}
+
+.metric-name {
+  font-weight: 600;
+}
+
+.metric-value-text {
+  color: var(--accent-red);
+  font-weight: 600;
+  text-align: right;
+}
+
+.insight-list {
+  margin: 0;
+  padding-left: 22px;
+  line-height: 1.5;
 }
 
 .detail-panel {
@@ -183,7 +263,7 @@ body {
 
 @media (max-width: 992px) {
   .hero-title {
-    font-size: 3.4rem;
+    font-size: 3.5rem;
   }
 
   .detail-right {
@@ -223,5 +303,14 @@ body {
 
   .intro-panel {
     padding: 16px 12px 8px;
+  }
+
+  .metric-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .metric-value-text {
+    text-align: left;
   }
 }

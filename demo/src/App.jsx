@@ -5,22 +5,37 @@ const cityCards = [
     name: "New York City",
     shortName: "New York",
     image: "/nyc-map.jpeg",
-    kpiText: "KPIs Comparing NYC Transit",
     detailPath: "/new-york",
+    kpis: [
+      { label: "Coverage Score", value: "91", unit: "/100" },
+      { label: "Avg Wait Time", value: "4.8", unit: " min" },
+      { label: "Daily Ridership", value: "3.6", unit: " M" },
+    ],
+    summary: "Strong network coverage and high ridership, with relatively short average wait times.",
   },
   {
     name: "Los Angeles City",
     shortName: "Los Angeles",
     image: "/la-map.webp",
-    kpiText: "KPIs Comparing LA Transit",
     detailPath: "/los-angeles",
+    kpis: [
+      { label: "Coverage Score", value: "68", unit: "/100" },
+      { label: "Avg Wait Time", value: "8.7", unit: " min" },
+      { label: "Daily Ridership", value: "1.1", unit: " M" },
+    ],
+    summary: "Broader spatial spread but lower transit density, with longer waits and lower ridership.",
   },
   {
     name: "London City",
     shortName: "London",
     image: "/london-map.jpeg",
-    kpiText: "KPIs Comparing London Transit",
     detailPath: "/london",
+    kpis: [
+      { label: "Coverage Score", value: "89", unit: "/100" },
+      { label: "Avg Wait Time", value: "5.3", unit: " min" },
+      { label: "Daily Ridership", value: "2.9", unit: " M" },
+    ],
+    summary: "Balanced system with strong central connectivity, high usage, and competitive service frequency.",
   },
 ];
 
@@ -40,8 +55,7 @@ function IntroPanel() {
     <section className="content-panel intro-panel">
       <p className="intro-text">
         TransitVis is an interactive tool for exploring and comparing public
-        transportation systems across cities like New York, London, and Los
-        Angeles.
+        transportation systems across cities like New York, London, and Los Angeles.
       </p>
 
       <p className="intro-text intro-centered">
@@ -50,16 +64,31 @@ function IntroPanel() {
       </p>
 
       <p className="intro-text intro-centered">
-        Click on the Web pages city maps to observe how each public transport
-        varies.
+        Click on the city maps to explore how each public transportation system varies.
       </p>
     </section>
   );
 }
 
+function KpiRow({ items }) {
+  return (
+    <div className="kpi-grid">
+      {items.map((item) => (
+        <div className="kpi-box" key={item.label}>
+          <div className="kpi-label">{item.label}</div>
+          <div className="kpi-value">
+            {item.value}
+            <span className="kpi-unit">{item.unit}</span>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function CityCard({ city }) {
   return (
-    <div className="col-lg-4 col-md-6 mb-4">
+    <div className="col-xl-4 col-md-6 mb-4">
       <div className="content-panel city-card-panel h-100">
         <div className="city-card-title">
           {city.name} Map
@@ -77,12 +106,65 @@ function CityCard({ city }) {
           />
         </Link>
 
-        <div className="kpi-red-text">
-          {city.kpiText.split(" ").slice(0, 2).join(" ")} <br />
-          {city.kpiText.split(" ").slice(2).join(" ")}
-        </div>
+        <h3 className="kpi-section-title">KPI Overview</h3>
+        <KpiRow items={city.kpis} />
+
+        <p className="city-summary-text">{city.summary}</p>
       </div>
     </div>
+  );
+}
+
+function ComparisonPanel() {
+  return (
+    <section className="comparison-section">
+      <div className="row g-4">
+        <div className="col-lg-8">
+          <div className="content-panel comparison-panel h-100">
+            <h3 className="panel-heading">Cross-City Highlights</h3>
+
+            <div className="metric-row">
+              <span className="metric-name">Best Coverage</span>
+              <span className="metric-value-text">New York City</span>
+            </div>
+
+            <div className="metric-row">
+              <span className="metric-name">Shortest Wait Time</span>
+              <span className="metric-value-text">New York City</span>
+            </div>
+
+            <div className="metric-row">
+              <span className="metric-name">Highest Ridership</span>
+              <span className="metric-value-text">New York City</span>
+            </div>
+
+            <div className="metric-row">
+              <span className="metric-name">Most Balanced System</span>
+              <span className="metric-value-text">London</span>
+            </div>
+
+            <div className="metric-row">
+              <span className="metric-name">Largest Improvement Opportunity</span>
+              <span className="metric-value-text">Los Angeles</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="col-lg-4">
+          <div className="content-panel comparison-panel h-100">
+            <h3 className="panel-heading">Quick Insights</h3>
+            <ul className="insight-list">
+              <li>New York performs best on density, frequency, and ridership.</li>
+              <li>London remains highly competitive across multiple categories.</li>
+              <li>Los Angeles shows lower coverage and longer average waits.</li>
+              <li>
+                Side-by-side comparison makes network strengths and weaknesses easier to interpret.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -100,6 +182,8 @@ function HomePage() {
             ))}
           </div>
         </section>
+
+        <ComparisonPanel />
       </div>
     </div>
   );
@@ -120,7 +204,6 @@ function DetailPage({
           <div className="detail-top-row">
             <div className="detail-left">
               <h2 className="detail-title">{title} Map</h2>
-
               <img src={image} alt={`${title} map`} className="detail-map-image" />
             </div>
 
