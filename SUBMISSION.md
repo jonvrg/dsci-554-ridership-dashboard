@@ -4,19 +4,20 @@
 
 ## PROJECT INFORMATION
 
-- Project title:
-- Group name:
+- Project title: Visualizing Public Transport Efficiency Across Cities
+- Group name: TransitVis
 - Team members:
-  1. member-name member-username@usc.edu
-  2. member-name member-username@usc.edu
-  3. member-name member-username@usc.edu
-  4. member-name member-username@usc.edu
+  1. Brandon Lequang - blequang@usc.edu
+  2. Jonathan Vergonio - vergonio@usc.edu
+  3. Kevin Bui - kvbui@usc.edu
+  4. Sam Kartiganer - skartiga@usc.edu
 
 ## ARTIFACTS
 
 Make sure the links are accessible.
-- [ ] [Paper PDF](<article-pdf-url>) and [Paper Overleaf URL](<overleaf-article-url>)
-- [ ] [Demonstration URL](<demo-url>)
+- [X] [Paper PDF](paper/PreSubmissionReport.pdf) and [Paper Overleaf URL](https://www.overleaf.com/read/tdvhsqkbxydx#24e89d)
+- [X] [Demonstration URL](demo/)
+- [X] [Figma Wireframe](wireframe/)
 - [ ] [YouTube video Link](<youtube-video-url>)
 - [ ] [Presentation URL](<presentation-pdf-url>)
 
@@ -24,10 +25,10 @@ Make sure the links are accessible.
 
 Provide contributions in 250 characters or fewer next to each team member. List the team leader for each artifact first.
 - Paper:
-  1. member-name: 
-  2. member-name:
-  3. member-name:
-  4. member-name:
+  1. Brandon Lequang: Found Data sources and Worked on Data Section
+  2. Jonathan Vergonio: Worked on Design/Implementation, Figma Wireframe, and Usage Scenarios and Results section
+  3. Kevin Bui: Worked on Related Work, Conclusion, and References Section
+  4. Sam Kartiganer: Worked on Abstract and Introduction Section
 - Demonstration:
   1. member-name: 
   2. member-name:
