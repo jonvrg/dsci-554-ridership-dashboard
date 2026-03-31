@@ -39,7 +39,7 @@ Each detail page contains:
 ![Comparison](./public/comparison-demo.png)
 
 ### Los Angeles Detail
-![LA](./public/la-detail-demo.png)
+![LA](./public/la-demo.png)
 
 ## How to Run
 
