@@ -10,25 +10,15 @@ The demo is built with **React + Bootstrap** and includes:
 - Placeholder maps and KPI cards for each city
 - A detailed **Los Angeles deep dive page**
 - Cross-city highlights and quick insights
-- Routing between pages using React Router
-
-This is an early demonstration of the layout and interaction structure.
 
 ## Demo Pages
 
 - **Home Page**
-  - Intro panel, Three city comparison cards, KPI overview for each city, Cross-city highlights, Quick insights
 
 - **Detail Pages**
   - Los Angeles
   - New York City (Extra Time)
   - London (Extra Time)
-
-Each detail page contains:
-- A larger city map
-- Toggle / legend placeholders
-- Additional placeholder layers
-- Navigation back to the homepage
 
 ## Screenshots
 
