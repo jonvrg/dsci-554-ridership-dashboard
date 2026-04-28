@@ -373,7 +373,13 @@ function TrafficMap({
   );
 }
 
-function CommuteChart({ stations }) {
+function CommuteChart({ stations, onSelectStation }) {
+  function handleBarClick(data) {
+    if (data?.stationId) {
+      onSelectStation(data);
+    }
+  }
+
   return (
     <div className="traffic-card traffic-chart-card">
       <div className="d-flex align-items-center justify-content-between gap-3 mb-3">
@@ -423,12 +429,16 @@ function CommuteChart({ stations }) {
               name="Walk time"
               stackId="commute"
               fill="#38bdf8"
+              cursor="pointer"
+              onClick={handleBarClick}
             />
             <Bar
               dataKey="waitTimeMins"
               name="Wait time"
               stackId="commute"
               fill="#f59e0b"
+              cursor="pointer"
+              onClick={handleBarClick}
             />
           </BarChart>
         </ResponsiveContainer>
@@ -443,6 +453,7 @@ function SidePanel({
   stations,
   timeSinceEvent,
   onTimeChange,
+  onSelectStation,
   onClose,
 }) {
   return (
@@ -487,7 +498,10 @@ function SidePanel({
 
           <div className="traffic-analytics-stack">
             <StationDetail station={selectedStation} />
-            <CommuteChart stations={stations} />
+            <CommuteChart
+              stations={stations}
+              onSelectStation={onSelectStation}
+            />
           </div>
         </div>
       )}
@@ -677,11 +691,57 @@ export default function TrafficHub() {
         />
       </div>
 
-      <div className="traffic-map-legend">
-        <span className="legend-dot legend-venue" /> Venues
-        <span className="legend-dot legend-line" /> Subway lines
-        <span className="legend-dot legend-high" /> Heavy
-        <span className="legend-dot legend-low" /> Open
+      <div className="traffic-map-legend d-flex flex-wrap gap-3 align-items-center">
+        <div className="legend-group">
+          <span
+            className="legend-dot"
+            style={{ backgroundColor: "rgb(168, 85, 247)" }}
+          />{" "}
+          Venue
+        </div>
+        <div className="legend-group">
+          <span
+            className="legend-dash"
+            style={{
+              display: "inline-block",
+              width: "16px",
+              height: "4px",
+              backgroundColor: "#38bdf8",
+              verticalAlign: "middle",
+              marginRight: "6px",
+            }}
+          />{" "}
+          Subway Line
+        </div>
+        <div className="legend-group border-start border-secondary ps-3 ms-1 d-flex gap-3">
+          <span
+            className="small text-uppercase"
+            style={{ color: "#ffffff", letterSpacing: "0.5px" }}
+          >
+            Station Crowding:
+          </span>
+          <div>
+            <span
+              className="legend-dot"
+              style={{ backgroundColor: "rgb(255, 69, 58)" }}
+            />{" "}
+            Heavy
+          </div>
+          <div>
+            <span
+              className="legend-dot"
+              style={{ backgroundColor: "rgb(255, 193, 7)" }}
+            />{" "}
+            Moderate
+          </div>
+          <div>
+            <span
+              className="legend-dot"
+              style={{ backgroundColor: "rgb(52, 211, 153)" }}
+            />{" "}
+            Light
+          </div>
+        </div>
       </div>
 
       <SidePanel
@@ -690,6 +750,7 @@ export default function TrafficHub() {
         stations={stations}
         timeSinceEvent={timeSinceEvent}
         onTimeChange={setTimeSinceEvent}
+        onSelectStation={(station) => setSelectedStationId(station.stationId)}
         onClose={closePanel}
       />
     </main>

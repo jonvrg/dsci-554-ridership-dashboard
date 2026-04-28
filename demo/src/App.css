@@ -715,7 +715,21 @@ body {
   bottom: 24px;
   z-index: 4;
   flex-wrap: wrap;
-  max-width: min(520px, calc(100vw - 48px));
+  max-width: min(760px, calc(100vw - 48px));
+}
+
+.traffic-map-legend .legend-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.traffic-map-legend .legend-dot {
+  display: inline-block;
+  flex: 0 0 auto;
+  margin-right: 2px;
+  vertical-align: middle;
 }
 
 .legend-venue {
