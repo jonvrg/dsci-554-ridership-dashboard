@@ -1,4 +1,5 @@
 import { Link, Routes, Route } from "react-router-dom";
+import TrafficHub from "./components/TrafficHub";
 
 const cityCards = [
   {
@@ -124,6 +125,21 @@ function ComparisonPanel() {
   return (
     <section className="comparison-section">
       <div className="row g-4">
+        <div className="col-12">
+          <div className="content-panel comparison-panel d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+            <div>
+              <h3 className="panel-heading mb-1">Sprint Prototype</h3>
+              <p className="mb-0">
+                Explore a post-event transit optimizer for Barclays Center with
+                mock station loads, reachability rings, and commute comparisons.
+              </p>
+            </div>
+            <Link to="/traffic-hub" className="btn btn-dark flex-shrink-0">
+              Open Traffic Hub
+            </Link>
+          </div>
+        </div>
+
         <div className="col-lg-8">
           <div className="content-panel comparison-panel h-100">
             <h3 className="panel-heading">Cross-City Highlights</h3>
@@ -246,41 +262,40 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
-          <Route
-      path="/los-angeles"
-      element={
-        <DetailPage
-          title="Los Angeles City"
-          image={`${import.meta.env.BASE_URL}la-map.webp`}
-          toggles={["Network", "Ridership", "Coverage"]}
-          extraItems={["Bus Lines, etc."]}
-        />
-      }
-    />
-
-    <Route
-      path="/new-york"
-      element={
-        <DetailPage
-          title="New York City"
-          image={`${import.meta.env.BASE_URL}nyc-map.jpeg`}
-          toggles={["Network", "Ridership", "Coverage"]}
-          extraItems={["Stations", "Accessibility overlays"]}
-        />
-      }
-    />
-
-    <Route
-      path="/london"
-      element={
-        <DetailPage
-          title="London City"
-          image={`${import.meta.env.BASE_URL}london-map.jpeg`}
-          toggles={["Network", "Ridership", "Coverage"]}
-          extraItems={["Underground lines", "Bus routes"]}
-        />
-      }
-    />
+      <Route path="/traffic-hub" element={<TrafficHub />} />
+      <Route
+        path="/los-angeles"
+        element={
+          <DetailPage
+            title="Los Angeles City"
+            image={`${import.meta.env.BASE_URL}la-map.webp`}
+            toggles={["Network", "Ridership", "Coverage"]}
+            extraItems={["Bus Lines, etc."]}
+          />
+        }
+      />
+      <Route
+        path="/new-york"
+        element={
+          <DetailPage
+            title="New York City"
+            image={`${import.meta.env.BASE_URL}nyc-map.jpeg`}
+            toggles={["Network", "Ridership", "Coverage"]}
+            extraItems={["Stations", "Accessibility overlays"]}
+          />
+        }
+      />
+      <Route
+        path="/london"
+        element={
+          <DetailPage
+            title="London City"
+            image={`${import.meta.env.BASE_URL}london-map.jpeg`}
+            toggles={["Network", "Ridership", "Coverage"]}
+            extraItems={["Underground lines", "Bus routes"]}
+          />
+        }
+      />
     </Routes>
   );
 }
