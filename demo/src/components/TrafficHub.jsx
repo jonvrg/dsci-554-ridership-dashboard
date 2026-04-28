@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { FlyToInterpolator } from "@deck.gl/core";
 import DeckGL from "@deck.gl/react";
 import { GeoJsonLayer, ScatterplotLayer } from "@deck.gl/layers";
 import Map from "react-map-gl/mapbox";
@@ -97,44 +98,6 @@ function add3dBuildings(map) {
   );
 }
 
-function getMapboxMap(mapRef) {
-  const map = mapRef.current?.getMap?.() || mapRef.current;
-
-  return map?.flyTo ? map : null;
-}
-
-function flyMapboxCamera(map, targetVenue) {
-  if (!map?.flyTo) {
-    return;
-  }
-
-  if (targetVenue) {
-    const panelOffset =
-      typeof window === "undefined" ? -260 : Math.round(window.innerWidth * -0.2);
-
-    map.flyTo({
-      center: [targetVenue.longitude, targetVenue.latitude],
-      zoom: 15.5,
-      pitch: 60,
-      bearing: 20,
-      offset: [panelOffset, 0],
-      duration: 2000,
-      essential: true,
-    });
-    return;
-  }
-
-  map.flyTo({
-    center: [macroViewState.longitude, macroViewState.latitude],
-    zoom: macroViewState.zoom,
-    pitch: macroViewState.pitch,
-    bearing: macroViewState.bearing,
-    offset: [0, 0],
-    duration: 2000,
-    essential: true,
-  });
-}
-
 function MetricTile({ label, value }) {
   return (
     <div className="traffic-metric-tile">
@@ -188,10 +151,45 @@ function TrafficMap({
   subwayLines,
   subwayStations,
   venueStations,
-  onMapReady,
   onSelectVenue,
   onSelectStation,
 }) {
+  const [viewState, setViewState] = useState(macroViewState);
+
+  useEffect(() => {
+    let animationFrameId;
+
+    if (selectedVenue) {
+      // Positive offset moves camera East, visually shifting the venue to the Left.
+      const longitudeOffset = 0.005;
+
+      animationFrameId = requestAnimationFrame(() => {
+        setViewState((currentViewState) => ({
+          ...currentViewState,
+          longitude: selectedVenue.longitude + longitudeOffset,
+          latitude: selectedVenue.latitude,
+          zoom: 15.2,
+          pitch: 60,
+          bearing: 20,
+          transitionDuration: 850,
+          transitionInterpolator: new FlyToInterpolator({ speed: 3.5 }),
+        }));
+      });
+
+      return () => cancelAnimationFrame(animationFrameId);
+    }
+
+    animationFrameId = requestAnimationFrame(() => {
+      setViewState({
+        ...macroViewState,
+        transitionDuration: 850,
+        transitionInterpolator: new FlyToInterpolator({ speed: 3.5 }),
+      });
+    });
+
+    return () => cancelAnimationFrame(animationFrameId);
+  }, [selectedVenue]);
+
   const layers = useMemo(() => {
     const macroLayers = [
       new GeoJsonLayer({
@@ -308,8 +306,11 @@ function TrafficMap({
   return (
     <DeckGL
       controller
-      initialViewState={macroViewState}
+      viewState={viewState}
       layers={layers}
+      onViewStateChange={({ viewState: nextViewState }) =>
+        setViewState(nextViewState)
+      }
       onClick={(info) => {
         if (info.layer?.id === "venue-icons" && info.object) {
           onSelectVenue(info.object);
@@ -365,7 +366,6 @@ function TrafficMap({
         mapStyle="mapbox://styles/mapbox/dark-v11"
         onLoad={(event) => {
           add3dBuildings(event.target);
-          onMapReady();
         }}
         reuseMaps
       />
@@ -540,7 +540,6 @@ export default function TrafficHub() {
   const [subwayLines, setSubwayLines] = useState(emptySubwayLines);
   const [subwayStations, setSubwayStations] = useState(emptySubwayStations);
   const [lineLoadState, setLineLoadState] = useState("loading");
-  const [isMapReady, setIsMapReady] = useState(false);
   const [stationLoadState, setStationLoadState] = useState("loading");
 
   const selectedVenue =
@@ -572,31 +571,6 @@ export default function TrafficHub() {
     stations.find((station) => station.stationId === selectedStationId) ||
     stations[0] ||
     null;
-
-  useEffect(() => {
-    if (!isMapReady) {
-      return;
-    }
-
-    const map = getMapboxMap(mapRef);
-
-    if (!map) {
-      return;
-    }
-
-    const flyToSelectedVenue = () => flyMapboxCamera(map, selectedVenue);
-
-    if (map.loaded?.() || map.isStyleLoaded?.()) {
-      flyToSelectedVenue();
-      return;
-    }
-
-    map.once("idle", flyToSelectedVenue);
-
-    return () => {
-      map.off("idle", flyToSelectedVenue);
-    };
-  }, [isMapReady, selectedVenue]);
 
   useEffect(() => {
     let isMounted = true;
@@ -667,7 +641,6 @@ export default function TrafficHub() {
         subwayLines={subwayLines}
         subwayStations={subwayStations}
         venueStations={venueStationGeoJson}
-        onMapReady={() => setIsMapReady(true)}
         onSelectVenue={(venue) => selectVenue(venue.id)}
         onSelectStation={(station) => setSelectedStationId(station.stationId)}
       />
