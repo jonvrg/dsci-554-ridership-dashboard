@@ -182,7 +182,7 @@ export default function TrafficHub() {
 
       <div className="traffic-map-chrome">
         <h1>Traffic Hub</h1>
-        <p>City-wide venue monitoring with post-event transit drilldowns.</p>
+        <p>NYC Post-Event Transit Monitoring</p>
 
         <p className={`traffic-data-status is-${stationLoadState}`}>
           {lineLoadState === "ready" && stationLoadState === "ready"
