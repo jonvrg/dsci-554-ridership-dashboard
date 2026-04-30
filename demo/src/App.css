@@ -789,3 +789,126 @@ body {
     max-width: none;
   }
 }
+
+/* ── Alerts Indicator ─────────────────────────────── */
+.alerts-indicator {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.alerts-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid transparent;
+  backdrop-filter: blur(14px);
+  transition: opacity 0.15s;
+}
+.alerts-pill:hover { opacity: 0.85; }
+
+.alerts-pill--clear {
+  background: rgba(2, 6, 23, 0.78);
+  border-color: rgba(134, 239, 172, 0.35);
+  color: #86efac;
+}
+.alerts-pill--warn {
+  background: rgba(2, 6, 23, 0.78);
+  border-color: rgba(252, 211, 77, 0.35);
+  color: #fcd34d;
+}
+.alerts-pill--danger {
+  background: rgba(2, 6, 23, 0.78);
+  border-color: rgba(252, 165, 165, 0.35);
+  color: #fca5a5;
+}
+
+.alerts-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.alerts-chevron {
+  font-size: 0.6rem;
+  opacity: 0.7;
+}
+
+.alerts-panel {
+  margin-top: 8px;
+  width: 300px;
+  background: rgba(2, 6, 23, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 8px;
+  padding: 14px 16px;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+}
+
+.alerts-updated {
+  margin: 0 0 10px;
+  font-size: 0.72rem;
+  color: #64748b;
+}
+
+.alerts-empty {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #86efac;
+}
+
+.alerts-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.alerts-item {
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+}
+.alerts-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+.alerts-header {
+  margin: 0 0 4px;
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: #f1f5f9;
+}
+
+.alerts-routes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.alerts-route-badge {
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(56, 189, 248, 0.15);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  color: #7dd3fc;
+}
+
+.alerts-desc {
+  margin: 0;
+  font-size: 0.75rem;
+  color: #94a3b8;
+  line-height: 1.4;
+}

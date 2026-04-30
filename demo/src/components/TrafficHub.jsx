@@ -12,6 +12,7 @@ import {
 } from "../mockData";
 import { dailyRidershipUrl } from "../dataUrls";
 import { loadRidershipLookup } from "../ridershipLookup";
+import AlertsIndicator from "./AlertsIndicator";
 import SidePanel from "./SidePanel";
 import TrafficMap from "./TrafficMap";
 import VenueSelector from "./VenueSelector";
@@ -194,6 +195,8 @@ export default function TrafficHub() {
         onSelectVenue={(venue) => selectVenue(venue.id)}
         onSelectStation={(station) => setSelectedStationId(station.stationId)}
       />
+
+      <AlertsIndicator />
 
       <div className="traffic-map-chrome">
         <h1>Traffic Hub</h1>
