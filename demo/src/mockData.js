@@ -1,6 +1,8 @@
 export const mtaLinesUrl = `${import.meta.env.BASE_URL}nyc_mta_lines.json`;
 export const mtaStationsUrl = `${import.meta.env.BASE_URL}nyc_mta_stations.json`;
 
+import { getCrowdPercent } from "./ridershipLookup";
+
 export const emptySubwayLines = {
   type: "FeatureCollection",
   features: [],
@@ -187,7 +189,7 @@ function seededRange(seed, min, max) {
   return Math.round(min + seededNumber(seed) * (max - min));
 }
 
-export function socrataMtaStationsToGeoJson(rawStations) {
+export function socrataMtaStationsToGeoJson(rawStations, ridershipLookup = null) {
   const columns = rawStations?.meta?.view?.columns || [];
   const rows = rawStations?.data || [];
   const indexes = {
@@ -239,7 +241,9 @@ export function socrataMtaStationsToGeoJson(rawStations) {
         ...feature,
         properties: {
           ...feature.properties,
-          displayCrowdPercentage: syntheticStationMetrics(feature),
+          displayCrowdPercentage:
+            getCrowdPercent(feature.properties.name, ridershipLookup) ??
+            syntheticStationMetrics(feature),
         },
       };
     })

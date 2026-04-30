@@ -10,6 +10,7 @@ import {
   socrataMtaStationsToGeoJson,
   venues,
 } from "../mockData";
+import { loadRidershipLookup } from "../ridershipLookup";
 import SidePanel from "./SidePanel";
 import TrafficMap from "./TrafficMap";
 import VenueSelector from "./VenueSelector";
@@ -23,6 +24,7 @@ export default function TrafficHub() {
   const [subwayStations, setSubwayStations] = useState(emptySubwayStations);
   const [lineLoadState, setLineLoadState] = useState("loading");
   const [stationLoadState, setStationLoadState] = useState("loading");
+  const [ridershipLookup, setRidershipLookup] = useState(null);
 
   const selectedVenue =
     venues.find((venue) => venue.id === selectedVenueId) || null;
@@ -59,9 +61,14 @@ export default function TrafficHub() {
 
     async function loadNetworkData() {
       try {
-        const [linesResponse, stationsResponse] = await Promise.all([
+        const now = new Date();
+        const isWeekend = [0, 6].includes(now.getDay());
+        const hour = now.getHours();
+
+        const [linesResponse, stationsResponse, lookup] = await Promise.all([
           fetch(mtaLinesUrl),
           fetch(mtaStationsUrl),
+          loadRidershipLookup(hour, isWeekend).catch(() => null),
         ]);
 
         if (!linesResponse.ok) {
@@ -77,11 +84,12 @@ export default function TrafficHub() {
           stationsResponse.json(),
         ]);
         const lineGeoJson = socrataMtaLinesToGeoJson(lineJson);
-        const stationGeoJson = socrataMtaStationsToGeoJson(stationJson);
+        const stationGeoJson = socrataMtaStationsToGeoJson(stationJson, lookup);
 
         if (isMounted) {
           setSubwayLines(lineGeoJson);
           setSubwayStations(stationGeoJson);
+          setRidershipLookup(lookup);
           setLineLoadState("ready");
           setStationLoadState("ready");
         }

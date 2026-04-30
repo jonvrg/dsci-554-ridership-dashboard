@@ -13,6 +13,11 @@ Data/processed/hourly_ridership.json
 # Raw source CSV — large and re-downloadable from data.ny.gov
 Data/*.csv
 
+# Environment variables — never commit tokens
+.env
+.env.local
+.env.*.local
+
 # IDE / OS
 .DS_Store
 .claude/
