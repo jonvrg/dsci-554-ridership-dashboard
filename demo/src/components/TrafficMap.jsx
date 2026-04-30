@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { FlyToInterpolator } from "@deck.gl/core";
 import DeckGL from "@deck.gl/react";
-import { GeoJsonLayer, ScatterplotLayer } from "@deck.gl/layers";
+import { GeoJsonLayer, ColumnLayer, ScatterplotLayer } from "@deck.gl/layers";
 import Map from "react-map-gl/mapbox";
 import { venues } from "../mockData";
 
@@ -29,7 +29,7 @@ function getCrowdColor(crowdPercentage) {
 
 function getTotalTimeColor(totalCommuteTime) {
   if (totalCommuteTime <= 15) {
-    return [52, 211, 153, 235]; 
+    return [52, 211, 153, 235];
   }
 
   if (totalCommuteTime <= 25) {
@@ -259,28 +259,40 @@ export default function TrafficMap({
             }),
           ]
         : []),
-      new GeoJsonLayer({
-        id: "venue-station-markers",
-        data: venueStations,
-        pointRadiusUnits: "meters",
-        getPointRadius: (feature) => 58 + feature.properties.crowdPercentage * 0.55,
-        getFillColor: (feature) => getTotalTimeColor(feature.properties.totalCommuteTime),
-        getLineColor: (feature) =>
-          selectedStation?.stationId === feature.properties.stationId
-            ? [125, 211, 252, 255]
-            : [15, 23, 42, 255],
-        lineWidthMinPixels: (feature) =>
-          selectedStation?.stationId === feature.properties.stationId ? 8 : 1.5,
-        stroked: true,
-        filled: true,
-        pickable: true,
-        autoHighlight: true,
-        highlightColor: [255, 255, 255, 70],
-        updateTriggers: {
-          getLineColor: [selectedStation?.stationId],
-          lineWidthMinPixels: [selectedStation?.stationId],
-        },
-      }),
+        new ColumnLayer({
+          id: "venue-station-markers",
+          data: venueStations.features,
+        
+          diskResolution: 32,
+        
+          // Smaller cylinder width
+          radius: 45,
+        
+          // 3D column height = crowd density
+          extruded: true,
+          elevationScale: 1,
+          getElevation: (feature) =>
+            Math.max(40, feature.properties.crowdPercentage * 5),
+        
+          // Position = station coordinates
+          getPosition: (feature) => feature.geometry.coordinates,
+        
+          // Color = total walk + wait time
+          getFillColor: (feature) =>
+            getTotalTimeColor(feature.properties.totalCommuteTime),
+        
+          // Keeps colors from getting washed out by lighting
+          material: false,
+        
+          pickable: true,
+          autoHighlight: true,
+          highlightColor: [255, 255, 255, 70],
+        
+          updateTriggers: {
+            getFillColor: [venueStations],
+            getElevation: [venueStations],
+          },
+        }),
     ];
   }, [
     selectedStation?.stationId,

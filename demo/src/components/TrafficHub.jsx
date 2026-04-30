@@ -189,7 +189,7 @@ export default function TrafficHub() {
           className="small text-uppercase"
           style={{ color: "#ffffff", letterSpacing: "0.5px" }}
         >
-          Total Walk + Wait Time:
+          Walk + Wait Time:
         </span>
         <div>
           <span
