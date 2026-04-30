@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
 import {
   applyRidershipLookupToStations,
   emptySubwayLines,
@@ -141,9 +140,6 @@ export default function TrafficHub() {
       />
 
       <div className="traffic-map-chrome">
-        <Link to="/" className="traffic-back-link">
-          Back to TransitVis
-        </Link>
         <h1>Traffic Hub</h1>
         <p>City-wide venue monitoring with post-event transit drilldowns.</p>
         <p className={`traffic-data-status is-${stationLoadState}`}>
