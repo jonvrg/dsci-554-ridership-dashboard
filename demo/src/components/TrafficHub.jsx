@@ -10,6 +10,7 @@ import {
   subwayStopsUrl,
   venues,
 } from "../mockData";
+import { dailyRidershipUrl } from "../dataUrls";
 import { loadRidershipLookup } from "../ridershipLookup";
 import SidePanel from "./SidePanel";
 import TrafficMap from "./TrafficMap";
@@ -29,6 +30,7 @@ export default function TrafficHub() {
   const [stationLoadState, setStationLoadState] = useState("loading");
   const [ridershipLookup, setRidershipLookup] = useState(null);
   const [ridershipLoadState, setRidershipLoadState] = useState("loading");
+  const [dailyAvgRiders, setDailyAvgRiders] = useState(null);
 
   const subwayStations = useMemo(
     () => applyRidershipLookupToStations(baseSubwayStops, ridershipLookup),
@@ -105,10 +107,11 @@ export default function TrafficHub() {
         const isWeekend = [0, 6].includes(now.getDay());
         const hour = now.getHours();
 
-        const [routesResponse, stopsResponse, lookup] = await Promise.all([
+        const [routesResponse, stopsResponse, lookup, dailyResp] = await Promise.all([
           fetch(subwayRoutesUrl),
           fetch(subwayStopsUrl),
           loadRidershipLookup(hour, isWeekend).catch(() => null),
+          fetch(dailyRidershipUrl).catch(() => null),
         ]);
 
         if (!routesResponse.ok) {
@@ -128,6 +131,17 @@ export default function TrafficHub() {
           stopsResponse.json(),
         ]);
 
+        let avgRiders = null;
+        if (dailyResp?.ok) {
+          const dailyRecords = await dailyResp.json();
+          const records2024 = dailyRecords.filter((r) => r.date?.startsWith("2024"));
+          if (records2024.length > 0) {
+            avgRiders = Math.round(
+              records2024.reduce((sum, r) => sum + r.subway_ridership, 0) / records2024.length,
+            );
+          }
+        }
+
         if (isMounted) {
           setSubwayLines(normalizeSubwayRoutes(routesGeoJson));
           setBaseSubwayStops(normalizeSubwayStops(stopsGeoJson));
@@ -135,6 +149,7 @@ export default function TrafficHub() {
           setStationLoadState("ready");
           setRidershipLookup(lookup);
           setRidershipLoadState(lookup ? "ready" : "error");
+          setDailyAvgRiders(avgRiders);
         }
       } catch (error) {
         console.error("Unable to load Traffic Hub data files", error);
@@ -183,6 +198,11 @@ export default function TrafficHub() {
       <div className="traffic-map-chrome">
         <h1>Traffic Hub</h1>
         <p>NYC Post-Event Transit Monitoring</p>
+        {dailyAvgRiders && (
+          <p className="traffic-data-status is-ready">
+            {(dailyAvgRiders / 1_000_000).toFixed(2)}M avg daily subway riders (2024)
+          </p>
+        )}
 
         <p className={`traffic-data-status is-${stationLoadState}`}>
           {lineLoadState === "ready" && stationLoadState === "ready"
