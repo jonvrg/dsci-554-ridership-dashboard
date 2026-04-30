@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { FlyToInterpolator } from "@deck.gl/core";
 import DeckGL from "@deck.gl/react";
-import { GeoJsonLayer, ColumnLayer, ScatterplotLayer } from "@deck.gl/layers";
+import { GeoJsonLayer, ColumnLayer, ScatterplotLayer, TextLayer } from "@deck.gl/layers";
 import Map from "react-map-gl/mapbox";
 import { venues } from "../mockData";
 
@@ -169,6 +169,18 @@ export default function TrafficMap({
     };
   }, [selectedVenue]);
 
+  const fastestStationFeature = useMemo(() => {
+    if (!venueStations?.features?.length) {
+      return null;
+    }
+  
+    return [...venueStations.features].sort(
+      (a, b) => a.properties.totalCommuteTime - b.properties.totalCommuteTime,
+    )[0];
+  }, [venueStations]);
+  
+  const fastestStationId = fastestStationFeature?.properties.stationId || null;
+
   const layers = useMemo(() => {
     const macroLayers = [
       new GeoJsonLayer({
@@ -202,27 +214,31 @@ export default function TrafficMap({
         },
       }),
       new ScatterplotLayer({
-        id: "venue-icons",
-        data: venues,
-        getPosition: (d) => [d.longitude, d.latitude],
-        getRadius: (d) => (selectedVenueId === d.id ? 155 : 115),
+        id: "fastest-station-highlight",
+        data: fastestStationFeature ? [fastestStationFeature] : [],
+        getPosition: (feature) => feature.geometry.coordinates,
+        getRadius: 120,
         radiusUnits: "meters",
-        getFillColor: (d) =>
-          selectedVenueId === d.id
-            ? [14, 165, 233, 255]
-            : [168, 85, 247, 235],
-        getLineColor: [255, 255, 255, 255],
-        lineWidthMinPixels: 3,
+        getFillColor: [0, 0, 0, 0],
+        getLineColor: [34, 211, 238, 255], // bright cyan
+        lineWidthMinPixels: 8,
         stroked: true,
         filled: true,
-        pickable: true,
-        autoHighlight: true,
-        highlightColor: [255, 255, 255, 80],
-        updateTriggers: {
-          getRadius: [selectedVenueId],
-          getFillColor: [selectedVenueId],
-        },
+        pickable: false,
       }),
+      new TextLayer({
+        id: "fastest-station-label",
+        data: fastestStationFeature ? [fastestStationFeature] : [],
+        getPosition: (feature) => feature.geometry.coordinates,
+        getText: () => "Fastest Station (Walk + Wait Time)",
+        getSize: 18,
+        getColor: [34, 211, 238, 255],
+        getTextAnchor: "middle",
+        getAlignmentBaseline: "bottom",
+        getPixelOffset: [0, -28],
+        billboard: true,
+        pickable: false,
+      })
     ];
 
     if (!selectedVenue) {
@@ -265,7 +281,6 @@ export default function TrafficMap({
         
           diskResolution: 32,
         
-          // Smaller cylinder width
           radius: 45,
         
           // 3D column height = crowd density
@@ -278,8 +293,11 @@ export default function TrafficMap({
           getPosition: (feature) => feature.geometry.coordinates,
         
           // Color = total walk + wait time
+          // Fastest station gets a cyan highlight
           getFillColor: (feature) =>
-            getTotalTimeColor(feature.properties.totalCommuteTime),
+            feature.properties.stationId === fastestStationId
+              ? [34, 211, 238, 255]
+              : getTotalTimeColor(feature.properties.totalCommuteTime),
         
           // Keeps colors from getting washed out by lighting
           material: false,
@@ -289,8 +307,28 @@ export default function TrafficMap({
           highlightColor: [255, 255, 255, 70],
         
           updateTriggers: {
-            getFillColor: [venueStations],
-            getElevation: [venueStations],
+            getFillColor: [venueStations. fastestStationId],
+            getElevation: [venueStations]
+          },
+        }),
+        new ScatterplotLayer({
+          id: "fastest-station-highlight",
+          data: fastestStationFeature ? [fastestStationFeature] : [],
+        
+          getPosition: (feature) => feature.geometry.coordinates,
+          getRadius: 95,
+          radiusUnits: "meters",
+        
+          getFillColor: [255, 255, 255, 0],
+          getLineColor: [255, 255, 255, 255],
+        
+          lineWidthMinPixels: 5,
+          stroked: true,
+          filled: true,
+          pickable: false,
+        
+          updateTriggers: {
+            getPosition: [fastestStationId],
           },
         }),
     ];
@@ -298,6 +336,8 @@ export default function TrafficMap({
     selectedStation?.stationId,
     selectedVenue,
     selectedVenueId,
+    fastestStationFeature,
+    fastestStationId,
     isochroneData,
     subwayLines,
     subwayStations,

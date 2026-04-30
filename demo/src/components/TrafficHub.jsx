@@ -17,15 +17,19 @@ import VenueSelector from "./VenueSelector";
 
 export default function TrafficHub() {
   const mapRef = useRef(null);
+
   const [selectedVenueId, setSelectedVenueId] = useState(null);
   const [selectedStationId, setSelectedStationId] = useState(null);
   const [timeSinceEvent, setTimeSinceEvent] = useState(0);
+  const [stationDisplayLimit, setStationDisplayLimit] = useState("5");
+
   const [baseSubwayStops, setBaseSubwayStops] = useState(emptySubwayStations);
   const [subwayLines, setSubwayLines] = useState(emptySubwayLines);
   const [lineLoadState, setLineLoadState] = useState("loading");
   const [stationLoadState, setStationLoadState] = useState("loading");
   const [ridershipLookup, setRidershipLookup] = useState(null);
   const [ridershipLoadState, setRidershipLoadState] = useState("loading");
+
   const subwayStations = useMemo(
     () => applyRidershipLookupToStations(baseSubwayStops, ridershipLookup),
     [baseSubwayStops, ridershipLookup],
@@ -33,6 +37,7 @@ export default function TrafficHub() {
 
   const selectedVenue =
     venues.find((venue) => venue.id === selectedVenueId) || null;
+
   const enrichedStationGeoJson = useMemo(
     () =>
       selectedVenue
@@ -40,6 +45,7 @@ export default function TrafficHub() {
         : emptySubwayStations,
     [selectedVenue, subwayStations, timeSinceEvent],
   );
+
   const venueStationGeoJson = useMemo(
     () => ({
       type: "FeatureCollection",
@@ -49,6 +55,24 @@ export default function TrafficHub() {
     }),
     [enrichedStationGeoJson],
   );
+
+  const visibleVenueStationGeoJson = useMemo(() => {
+    const sortedFeatures = [...venueStationGeoJson.features].sort(
+      (a, b) =>
+        a.properties.totalCommuteTime - b.properties.totalCommuteTime,
+    );
+
+    const limitedFeatures =
+      stationDisplayLimit === "all"
+        ? sortedFeatures
+        : sortedFeatures.slice(0, Number(stationDisplayLimit));
+
+    return {
+      type: "FeatureCollection",
+      features: limitedFeatures,
+    };
+  }, [venueStationGeoJson, stationDisplayLimit]);
+
   const stations = useMemo(() => {
     if (!venueStationGeoJson?.features) {
       return [];
@@ -56,9 +80,20 @@ export default function TrafficHub() {
 
     return venueStationGeoJson.features.map((feature) => feature.properties);
   }, [venueStationGeoJson]);
+
+  const fastestStation = useMemo(() => {
+    if (!stations.length) {
+      return null;
+    }
+
+    return [...stations].sort(
+      (a, b) => a.totalCommuteTime - b.totalCommuteTime,
+    )[0];
+  }, [stations]);
+
   const selectedStation =
     stations.find((station) => station.stationId === selectedStationId) ||
-    stations[0] ||
+    fastestStation ||
     null;
 
   useEffect(() => {
@@ -69,6 +104,7 @@ export default function TrafficHub() {
         const now = new Date();
         const isWeekend = [0, 6].includes(now.getDay());
         const hour = now.getHours();
+
         const [routesResponse, stopsResponse, lookup] = await Promise.all([
           fetch(subwayRoutesUrl),
           fetch(subwayStopsUrl),
@@ -76,11 +112,15 @@ export default function TrafficHub() {
         ]);
 
         if (!routesResponse.ok) {
-          throw new Error(`Subway routes failed to load (${routesResponse.status})`);
+          throw new Error(
+            `Subway routes failed to load (${routesResponse.status})`,
+          );
         }
 
         if (!stopsResponse.ok) {
-          throw new Error(`Subway stops failed to load (${stopsResponse.status})`);
+          throw new Error(
+            `Subway stops failed to load (${stopsResponse.status})`,
+          );
         }
 
         const [routesGeoJson, stopsGeoJson] = await Promise.all([
@@ -119,6 +159,7 @@ export default function TrafficHub() {
   function selectVenue(venueId) {
     setSelectedVenueId(venueId || null);
     setSelectedStationId(null);
+    setStationDisplayLimit("5");
   }
 
   function closePanel() {
@@ -134,7 +175,7 @@ export default function TrafficHub() {
         selectedStation={selectedStation}
         subwayLines={subwayLines}
         subwayStations={subwayStations}
-        venueStations={venueStationGeoJson}
+        venueStations={visibleVenueStationGeoJson}
         onSelectVenue={(venue) => selectVenue(venue.id)}
         onSelectStation={(station) => setSelectedStationId(station.stationId)}
       />
@@ -142,6 +183,7 @@ export default function TrafficHub() {
       <div className="traffic-map-chrome">
         <h1>Traffic Hub</h1>
         <p>City-wide venue monitoring with post-event transit drilldowns.</p>
+
         <p className={`traffic-data-status is-${stationLoadState}`}>
           {lineLoadState === "ready" && stationLoadState === "ready"
             ? `${subwayLines.features.length} MTA lines and ${subwayStations.features.length} stations loaded`
@@ -149,6 +191,7 @@ export default function TrafficHub() {
               ? "MTA network files failed to load"
               : "Loading MTA network..."}
         </p>
+
         <p className={`traffic-data-status is-${ridershipLoadState}`}>
           {ridershipLoadState === "ready"
             ? `${Object.keys(ridershipLookup || {}).length} hourly ridership station profiles loaded`
@@ -156,10 +199,32 @@ export default function TrafficHub() {
               ? "Using fallback station crowding; ridership file did not load"
               : "Loading hourly ridership..."}
         </p>
+
         <VenueSelector
           selectedVenueId={selectedVenueId}
           onSelectVenue={selectVenue}
         />
+
+        {selectedVenue && (
+          <div className="traffic-venue-selector">
+            <label
+              htmlFor="station-display-limit"
+              className="traffic-slider-label"
+            >
+              Show Stations...
+            </label>
+            <select
+              id="station-display-limit"
+              className="form-select form-select-sm traffic-venue-select"
+              value={stationDisplayLimit}
+              onChange={(event) => setStationDisplayLimit(event.target.value)}
+            >
+              <option value="5">Top 5 fastest</option>
+              <option value="10">Top 10 fastest</option>
+              <option value="all">Show all</option>
+            </select>
+          </div>
+        )}
       </div>
 
       <div className="traffic-map-legend d-flex flex-wrap gap-3 align-items-center">
@@ -170,6 +235,7 @@ export default function TrafficHub() {
           />{" "}
           Venue
         </div>
+
         <div className="legend-group">
           <span
             className="legend-dash"
@@ -184,34 +250,42 @@ export default function TrafficHub() {
           />{" "}
           Subway Line
         </div>
+
         <div className="legend-group border-start border-secondary ps-3 ms-1 d-flex gap-3">
-        <span
-          className="small text-uppercase"
-          style={{ color: "#ffffff", letterSpacing: "0.5px" }}
-        >
-          Walk + Wait Time:
-        </span>
-        <div>
           <span
-            className="legend-dot"
-            style={{ backgroundColor: "rgb(52, 211, 153)" }}
-          />{" "}
-          ≤15 min
+            className="small text-uppercase"
+            style={{ color: "#ffffff", letterSpacing: "0.5px" }}
+          >
+            Walk + Wait Time:
+          </span>
+
+          <div>
+            <span
+              className="legend-dot"
+              style={{ backgroundColor: "rgb(52, 211, 153)" }}
+            />{" "}
+            ≤15 min
+          </div>
+
+          <div>
+            <span
+              className="legend-dot"
+              style={{ backgroundColor: "rgb(255, 193, 7)" }}
+            />{" "}
+            16–25 min
+          </div>
+
+          <div>
+            <span
+              className="legend-dot"
+              style={{ backgroundColor: "rgb(255, 69, 58)" }}
+            />{" "}
+            25+ min
+          </div>
         </div>
-        <div>
-          <span
-            className="legend-dot"
-            style={{ backgroundColor: "rgb(255, 193, 7)" }}
-          />{" "}
-          16–25 min
-        </div>
-        <div>
-          <span
-            className="legend-dot"
-            style={{ backgroundColor: "rgb(255, 69, 58)" }}
-          />{" "}
-          25+ min
-        </div>
+
+        <div className="legend-group border-start border-secondary ps-3 ms-1">
+          Taller column = higher crowd density
         </div>
       </div>
 
