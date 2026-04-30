@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
+  applyRidershipLookupToStations,
   emptySubwayLines,
   emptySubwayStations,
   enrichStationData,
-  mtaLinesUrl,
-  mtaStationsUrl,
-  socrataMtaLinesToGeoJson,
-  socrataMtaStationsToGeoJson,
+  normalizeSubwayRoutes,
+  normalizeSubwayStops,
+  subwayRoutesUrl,
+  subwayStopsUrl,
   venues,
 } from "../mockData";
 import { loadRidershipLookup } from "../ridershipLookup";
@@ -20,11 +21,16 @@ export default function TrafficHub() {
   const [selectedVenueId, setSelectedVenueId] = useState(null);
   const [selectedStationId, setSelectedStationId] = useState(null);
   const [timeSinceEvent, setTimeSinceEvent] = useState(0);
+  const [baseSubwayStops, setBaseSubwayStops] = useState(emptySubwayStations);
   const [subwayLines, setSubwayLines] = useState(emptySubwayLines);
-  const [subwayStations, setSubwayStations] = useState(emptySubwayStations);
   const [lineLoadState, setLineLoadState] = useState("loading");
   const [stationLoadState, setStationLoadState] = useState("loading");
   const [ridershipLookup, setRidershipLookup] = useState(null);
+  const [ridershipLoadState, setRidershipLoadState] = useState("loading");
+  const subwayStations = useMemo(
+    () => applyRidershipLookupToStations(baseSubwayStops, ridershipLookup),
+    [baseSubwayStops, ridershipLookup],
+  );
 
   const selectedVenue =
     venues.find((venue) => venue.id === selectedVenueId) || null;
@@ -59,53 +65,52 @@ export default function TrafficHub() {
   useEffect(() => {
     let isMounted = true;
 
-    async function loadNetworkData() {
+    async function loadTrafficHubData() {
       try {
         const now = new Date();
         const isWeekend = [0, 6].includes(now.getDay());
         const hour = now.getHours();
-
-        const [linesResponse, stationsResponse, lookup] = await Promise.all([
-          fetch(mtaLinesUrl),
-          fetch(mtaStationsUrl),
+        const [routesResponse, stopsResponse, lookup] = await Promise.all([
+          fetch(subwayRoutesUrl),
+          fetch(subwayStopsUrl),
           loadRidershipLookup(hour, isWeekend).catch(() => null),
         ]);
 
-        if (!linesResponse.ok) {
-          throw new Error(`Line file returned ${linesResponse.status}`);
+        if (!routesResponse.ok) {
+          throw new Error(`Subway routes failed to load (${routesResponse.status})`);
         }
 
-        if (!stationsResponse.ok) {
-          throw new Error(`Station file returned ${stationsResponse.status}`);
+        if (!stopsResponse.ok) {
+          throw new Error(`Subway stops failed to load (${stopsResponse.status})`);
         }
 
-        const [lineJson, stationJson] = await Promise.all([
-          linesResponse.json(),
-          stationsResponse.json(),
+        const [routesGeoJson, stopsGeoJson] = await Promise.all([
+          routesResponse.json(),
+          stopsResponse.json(),
         ]);
-        const lineGeoJson = socrataMtaLinesToGeoJson(lineJson);
-        const stationGeoJson = socrataMtaStationsToGeoJson(stationJson, lookup);
 
         if (isMounted) {
-          setSubwayLines(lineGeoJson);
-          setSubwayStations(stationGeoJson);
-          setRidershipLookup(lookup);
+          setSubwayLines(normalizeSubwayRoutes(routesGeoJson));
+          setBaseSubwayStops(normalizeSubwayStops(stopsGeoJson));
           setLineLoadState("ready");
           setStationLoadState("ready");
+          setRidershipLookup(lookup);
+          setRidershipLoadState(lookup ? "ready" : "error");
         }
       } catch (error) {
-        console.error("Unable to load NYC MTA network files", error);
+        console.error("Unable to load Traffic Hub data files", error);
 
         if (isMounted) {
           setSubwayLines(emptySubwayLines);
-          setSubwayStations(emptySubwayStations);
+          setBaseSubwayStops(emptySubwayStations);
           setLineLoadState("error");
           setStationLoadState("error");
+          setRidershipLoadState("error");
         }
       }
     }
 
-    loadNetworkData();
+    loadTrafficHubData();
 
     return () => {
       isMounted = false;
@@ -147,6 +152,13 @@ export default function TrafficHub() {
             : lineLoadState === "error" || stationLoadState === "error"
               ? "MTA network files failed to load"
               : "Loading MTA network..."}
+        </p>
+        <p className={`traffic-data-status is-${ridershipLoadState}`}>
+          {ridershipLoadState === "ready"
+            ? `${Object.keys(ridershipLookup || {}).length} hourly ridership station profiles loaded`
+            : ridershipLoadState === "error"
+              ? "Using fallback station crowding; ridership file did not load"
+              : "Loading hourly ridership..."}
         </p>
         <VenueSelector
           selectedVenueId={selectedVenueId}

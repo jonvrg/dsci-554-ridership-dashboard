@@ -51,6 +51,15 @@ function StationDetail({ station }) {
         <MetricTile label="Crowd" value={`${station.crowdPercentage}%`} />
         <MetricTile label="Total" value={`${station.totalCommuteTime} min`} />
       </div>
+      {station.crowdSource && (
+        <p className="traffic-control-copy mb-0 mt-3">
+          Crowd source: {station.crowdSource}
+          {station.hourlyCrowdPercentage !== null &&
+          station.hourlyCrowdPercentage !== undefined
+            ? ` (${station.hourlyCrowdPercentage}% hourly baseline)`
+            : ""}
+        </p>
+      )}
     </div>
   );
 }

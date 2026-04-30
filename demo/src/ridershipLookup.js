@@ -8,7 +8,7 @@
  *   Light (green)  → <50% → quieter stations and all stations at off-peak hours
  */
 
-const BASE_URL = import.meta.env.BASE_URL;
+import { weekdayRidershipUrl, weekendRidershipUrl } from "./dataUrls";
 
 // Riders/hour that maps to 100% — anything above is capped.
 // Chosen so peak hubs show red, mid-tier yellow, quiet stations green.
@@ -31,11 +31,9 @@ function extractBaseNames(complexName) {
  * and return a lookup map: lowercase_station_base_name → crowd_percent (0-100).
  */
 export async function loadRidershipLookup(hour, isWeekend) {
-  const filename = isWeekend
-    ? "data/hourly_ridership_weekend.json"
-    : "data/hourly_ridership_weekday.json";
+  const ridershipUrl = isWeekend ? weekendRidershipUrl : weekdayRidershipUrl;
 
-  const resp = await fetch(`${BASE_URL}${filename}`);
+  const resp = await fetch(ridershipUrl);
   if (!resp.ok) {
     throw new Error(`Ridership file failed to load (${resp.status})`);
   }

@@ -1,7 +1,5 @@
-export const mtaLinesUrl = `${import.meta.env.BASE_URL}nyc_mta_lines.json`;
-export const mtaStationsUrl = `${import.meta.env.BASE_URL}nyc_mta_stations.json`;
-
 import { getCrowdPercent } from "./ridershipLookup";
+export { subwayRoutesUrl, subwayStopsUrl } from "./dataUrls";
 
 export const emptySubwayLines = {
   type: "FeatureCollection",
@@ -82,97 +80,12 @@ function distanceInMeters(fromCoordinate, toCoordinate) {
   );
 }
 
-function getColumnIndex(columns, fieldName) {
-  return columns.findIndex((column) => column.fieldName === fieldName);
-}
-
-function getServiceColor(service) {
-  const serviceKey = String(service || "").split(/\s+/)[0];
-  const colors = {
-    1: [238, 53, 46],
-    2: [238, 53, 46],
-    3: [238, 53, 46],
-    4: [0, 147, 60],
-    5: [0, 147, 60],
-    6: [0, 147, 60],
-    7: [185, 51, 173],
-    A: [0, 57, 166],
-    C: [0, 57, 166],
-    E: [0, 57, 166],
-    B: [255, 99, 25],
-    D: [255, 99, 25],
-    F: [255, 99, 25],
-    M: [255, 99, 25],
-    G: [108, 190, 69],
-    J: [153, 102, 51],
-    Z: [153, 102, 51],
-    L: [167, 169, 172],
-    N: [252, 204, 10],
-    Q: [252, 204, 10],
-    R: [252, 204, 10],
-    W: [252, 204, 10],
-    S: [128, 129, 131],
-  };
-
-  return colors[serviceKey] || [56, 189, 248];
-}
-
-function parseCoordinatePair(pair) {
-  const [longitude, latitude] = pair.trim().split(/\s+/).map(Number);
-
-  if (!Number.isFinite(longitude) || !Number.isFinite(latitude)) {
-    return null;
-  }
-
-  return [longitude, latitude];
-}
-
-function parseLineStringCoordinates(value) {
-  return value
-    .split(",")
-    .map(parseCoordinatePair)
-    .filter(Boolean);
-}
-
-function parseWktLineGeometry(wkt) {
-  if (typeof wkt !== "string") {
-    return null;
-  }
-
-  const trimmed = wkt.trim();
-
-  if (trimmed.startsWith("MULTILINESTRING")) {
-    const body = trimmed
-      .replace(/^MULTILINESTRING\s*\(\(/i, "")
-      .replace(/\)\)\s*$/i, "");
-    const coordinates = body
-      .split(/\)\s*,\s*\(/)
-      .map(parseLineStringCoordinates)
-      .filter((line) => line.length > 1);
-
-    return coordinates.length
-      ? { type: "MultiLineString", coordinates }
-      : null;
-  }
-
-  if (trimmed.startsWith("LINESTRING")) {
-    const body = trimmed
-      .replace(/^LINESTRING\s*\(/i, "")
-      .replace(/\)\s*$/i, "");
-    const coordinates = parseLineStringCoordinates(body);
-
-    return coordinates.length > 1
-      ? { type: "LineString", coordinates }
-      : null;
-  }
-
-  return null;
-}
-
 function syntheticStationMetrics(feature) {
-  const complexSeed = Number(feature.properties.complexId || 1);
+  const stationSeed = String(
+    feature.properties.stationId || feature.properties.stop_id || "station",
+  );
 
-  return 35 + (complexSeed % 18);
+  return 35 + Math.round(seededNumber(`display-${stationSeed}`) * 18);
 }
 
 function seededNumber(seed) {
@@ -189,111 +102,95 @@ function seededRange(seed, min, max) {
   return Math.round(min + seededNumber(seed) * (max - min));
 }
 
-export function socrataMtaStationsToGeoJson(rawStations, ridershipLookup = null) {
-  const columns = rawStations?.meta?.view?.columns || [];
-  const rows = rawStations?.data || [];
-  const indexes = {
-    gtfsStopId: getColumnIndex(columns, "gtfs_stop_id"),
-    stationId: getColumnIndex(columns, "station_id"),
-    complexId: getColumnIndex(columns, "complex_id"),
-    stopName: getColumnIndex(columns, "stop_name"),
-    line: getColumnIndex(columns, "line"),
-    borough: getColumnIndex(columns, "borough"),
-    cbd: getColumnIndex(columns, "cbd"),
-    routes: getColumnIndex(columns, "daytime_routes"),
-    structure: getColumnIndex(columns, "structure"),
-    latitude: getColumnIndex(columns, "gtfs_latitude"),
-    longitude: getColumnIndex(columns, "gtfs_longitude"),
-    ada: getColumnIndex(columns, "ada"),
-  };
+function hexToRgb(hexColor) {
+  const normalized = String(hexColor || "").replace("#", "");
 
-  const features = rows
-    .map((row) => {
-      const latitude = Number(row[indexes.latitude]);
-      const longitude = Number(row[indexes.longitude]);
+  if (!/^[0-9a-f]{6}$/i.test(normalized)) {
+    return [56, 189, 248];
+  }
 
-      if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
-        return null;
-      }
+  return [
+    Number.parseInt(normalized.slice(0, 2), 16),
+    Number.parseInt(normalized.slice(2, 4), 16),
+    Number.parseInt(normalized.slice(4, 6), 16),
+  ];
+}
 
-      const feature = {
-        type: "Feature",
-        properties: {
-          id: String(row[indexes.gtfsStopId] || row[indexes.stationId]),
-          stationId: String(row[indexes.stationId] || ""),
-          complexId: String(row[indexes.complexId] || ""),
-          name: String(row[indexes.stopName] || "Unnamed station"),
-          line: String(row[indexes.line] || ""),
-          borough: String(row[indexes.borough] || ""),
-          routes: String(row[indexes.routes] || ""),
-          structure: String(row[indexes.structure] || ""),
-          isCbd: String(row[indexes.cbd]).toLowerCase() === "true",
-          ada: String(row[indexes.ada] || ""),
-          displayCrowdPercentage: null,
-        },
-        geometry: {
-          type: "Point",
-          coordinates: [longitude, latitude],
-        },
-      };
+function deriveRoutesFromStopId(stopId) {
+  const routePrefix = String(stopId || "").match(/^[A-Z]+|\d/);
+
+  return routePrefix?.[0] || "MTA";
+}
+
+export function normalizeSubwayRoutes(routeFeatureCollection) {
+  return {
+    type: "FeatureCollection",
+    features: (routeFeatureCollection?.features || []).map((feature, index) => {
+      const routeId = String(
+        feature.properties?.route_id ||
+          feature.properties?.route_short_name ||
+          feature.properties?.shape_id ||
+          index,
+      );
+      const service = String(
+        feature.properties?.route_short_name ||
+          feature.properties?.route_id ||
+          routeId,
+      );
 
       return {
         ...feature,
         properties: {
           ...feature.properties,
-          displayCrowdPercentage:
-            getCrowdPercent(feature.properties.name, ridershipLookup) ??
-            syntheticStationMetrics(feature),
+          id: String(feature.properties?.shape_id || routeId),
+          name: `${service} route`,
+          service,
+          color: hexToRgb(feature.properties?.route_color),
         },
       };
-    })
-    .filter(Boolean);
-
-  return {
-    type: "FeatureCollection",
-    features,
+    }),
   };
 }
 
-export function socrataMtaLinesToGeoJson(rawLines) {
-  const columns = rawLines?.meta?.view?.columns || [];
-  const rows = rawLines?.data || [];
-  const indexes = {
-    objectId: getColumnIndex(columns, "objectid"),
-    serviceName: getColumnIndex(columns, "service_name"),
-    service: getColumnIndex(columns, "service"),
-    shapeLength: getColumnIndex(columns, "shape_stlength"),
-    geometry: getColumnIndex(columns, "geometry"),
-  };
-
-  const features = rows
-    .map((row) => {
-      const geometry = parseWktLineGeometry(row[indexes.geometry]);
-
-      if (!geometry) {
-        return null;
-      }
-
-      const service = String(row[indexes.service] || "");
-
-      return {
-        type: "Feature",
-        properties: {
-          id: String(row[indexes.objectId] || service),
-          name: String(row[indexes.serviceName] || service || "MTA service"),
-          service,
-          shapeLength: Number(row[indexes.shapeLength] || 0),
-          color: getServiceColor(service),
-        },
-        geometry,
-      };
-    })
-    .filter(Boolean);
-
+export function normalizeSubwayStops(
+  stopFeatureCollection,
+  ridershipLookup = null,
+) {
   return {
     type: "FeatureCollection",
-    features,
+    features: (stopFeatureCollection?.features || []).map((feature, index) => {
+      const stationId = String(feature.properties?.stop_id || index);
+      const routes = deriveRoutesFromStopId(stationId);
+      const normalizedFeature = {
+        ...feature,
+        properties: {
+          ...feature.properties,
+          id: stationId,
+          stationId,
+          name: String(feature.properties?.name || "Unnamed station"),
+          line: routes,
+          routes,
+        },
+      };
+
+      return {
+        ...normalizedFeature,
+        properties: {
+          ...normalizedFeature.properties,
+          displayCrowdPercentage:
+            getCrowdPercent(normalizedFeature.properties.name, ridershipLookup) ??
+            syntheticStationMetrics(normalizedFeature),
+        },
+      };
+    }),
   };
+}
+
+export function applyRidershipLookupToStations(
+  stationFeatureCollection = emptySubwayStations,
+  ridershipLookup = null,
+) {
+  return normalizeSubwayStops(stationFeatureCollection, ridershipLookup);
 }
 
 export function getVenueById(venueId) {
@@ -334,13 +231,29 @@ export function enrichStationData(
       const seed = `${venueId}-${feature.properties.stationId || feature.properties.id}`;
       const walkTime = Math.max(1, Math.ceil(distanceMeters / 80));
       const baseWaitTime = seededRange(`${seed}-wait`, 5, 30);
-      const baseCrowdPercentage = seededRange(`${seed}-crowd`, 40, 100);
+      const ridershipCrowdPercentage = Number(
+        feature.properties.displayCrowdPercentage,
+      );
+      const hasRidershipCrowd = Number.isFinite(ridershipCrowdPercentage);
+      const eventSurgeCrowdPercentage = seededRange(`${seed}-crowd`, 55, 100);
+      const baseCrowdPercentage = hasRidershipCrowd
+        ? Math.min(
+            100,
+            Math.max(
+              eventSurgeCrowdPercentage,
+              Math.round(
+                eventSurgeCrowdPercentage * 0.72 +
+                  ridershipCrowdPercentage * 0.45,
+              ),
+            ),
+          )
+        : eventSurgeCrowdPercentage;
       const waitTimeMins = Math.max(
         2,
         Number((baseWaitTime * (1 - decay * 0.58)).toFixed(1)),
       );
       const crowdPercentage = Math.max(
-        18,
+        hasRidershipCrowd ? 0 : 18,
         Math.round(baseCrowdPercentage * (1 - decay * 0.72)),
       );
 
@@ -352,6 +265,13 @@ export function enrichStationData(
           isVenueStation: true,
           distanceMeters,
           baseWaitTime,
+          baseCrowdPercentage,
+          hourlyCrowdPercentage: hasRidershipCrowd
+            ? ridershipCrowdPercentage
+            : null,
+          crowdSource: hasRidershipCrowd
+            ? "hourly ridership + event surge"
+            : "synthetic event surge",
           walkTime,
           crowdPercentage,
           waitTimeMins,
@@ -359,58 +279,5 @@ export function enrichStationData(
         },
       };
     }),
-  };
-}
-
-export function getStationsForTime(
-  venueId,
-  timeSinceEvent,
-  stationFeatureCollection = emptySubwayStations,
-) {
-  const venue = getVenueById(venueId);
-
-  if (!venue) {
-    return [];
-  }
-
-  return enrichStationData(
-    stationFeatureCollection,
-    venueId,
-    timeSinceEvent,
-  ).features
-    .filter((feature) => feature.properties.isVenueStation)
-    .map((feature) => {
-      const [longitude, latitude] = feature.geometry.coordinates;
-      const distanceKm = distanceInKm(venue, { latitude, longitude });
-
-      return {
-        id: feature.properties.id,
-        stationId: feature.properties.stationId,
-        name: feature.properties.name,
-        latitude,
-        longitude,
-        walkTime: feature.properties.walkTime,
-        baseWaitTime: feature.properties.baseWaitTime,
-        waitTimeMins: feature.properties.waitTimeMins,
-        crowdPercentage: feature.properties.crowdPercentage,
-        totalCommuteTime: feature.properties.totalCommuteTime,
-        distanceKm,
-      };
-    })
-    .sort((a, b) => a.distanceKm - b.distanceKm)
-    .slice(0, 8);
-}
-
-export function stationsToFeatureCollection(stations) {
-  return {
-    type: "FeatureCollection",
-    features: stations.map((station) => ({
-      type: "Feature",
-      properties: station,
-      geometry: {
-        type: "Point",
-        coordinates: [station.longitude, station.latitude],
-      },
-    })),
   };
 }

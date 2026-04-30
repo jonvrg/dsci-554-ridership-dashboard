@@ -15,12 +15,6 @@ const macroViewState = {
   bearing: 18,
 };
 
-const walkingRadii = [
-  { id: "walk-5", minutes: 5, radiusMeters: 400, color: [36, 195, 255, 46] },
-  { id: "walk-10", minutes: 10, radiusMeters: 800, color: [126, 87, 255, 35] },
-  { id: "walk-15", minutes: 15, radiusMeters: 1200, color: [255, 193, 7, 24] },
-];
-
 function getCrowdColor(crowdPercentage) {
   if (crowdPercentage > 85) {
     return [255, 69, 58, 235];
@@ -89,6 +83,8 @@ export default function TrafficMap({
   onSelectStation,
 }) {
   const [viewState, setViewState] = useState(macroViewState);
+  const [isochroneData, setIsochroneData] = useState(null);
+  const selectedVenueId = selectedVenue?.id;
 
   useEffect(() => {
     let animationFrameId;
@@ -124,6 +120,43 @@ export default function TrafficMap({
     return () => cancelAnimationFrame(animationFrameId);
   }, [selectedVenue]);
 
+  useEffect(() => {
+    if (!selectedVenue || !MAPBOX_TOKEN) {
+      const resetFrameId = requestAnimationFrame(() => {
+        setIsochroneData(null);
+      });
+
+      return () => cancelAnimationFrame(resetFrameId);
+    }
+
+    const controller = new AbortController();
+    const resetFrameId = requestAnimationFrame(() => {
+      setIsochroneData(null);
+    });
+    const url = `https://api.mapbox.com/isochrone/v1/mapbox/walking/${selectedVenue.longitude},${selectedVenue.latitude}?contours_minutes=5,10,15&polygons=true&access_token=${MAPBOX_TOKEN}`;
+
+    fetch(url, { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(`Isochrone request failed (${response.status})`);
+        }
+
+        return response.json();
+      })
+      .then((data) => setIsochroneData(data))
+      .catch((error) => {
+        if (error.name !== "AbortError") {
+          console.error("Isochrone fetch failed", error);
+          setIsochroneData(null);
+        }
+      });
+
+    return () => {
+      cancelAnimationFrame(resetFrameId);
+      controller.abort();
+    };
+  }, [selectedVenue]);
+
   const layers = useMemo(() => {
     const macroLayers = [
       new GeoJsonLayer({
@@ -140,27 +173,30 @@ export default function TrafficMap({
         data: subwayStations,
         pointRadiusUnits: "meters",
         getPointRadius: 60,
-        getFillColor: (feature) => {
-          const crowdPercentage = feature.properties.displayCrowdPercentage || 38;
+        getFillColor: [255, 255, 255, 255],
+        getLineColor: (feature) => {
+          const crowdPercentage = feature.properties.displayCrowdPercentage ?? 38;
 
-          return getCrowdColor(crowdPercentage).map((value, index) =>
-            index === 3 ? 150 : value,
-          );
+          return [...getCrowdColor(crowdPercentage).slice(0, 3), 255];
         },
-        getLineColor: [15, 23, 42, 220],
-        lineWidthMinPixels: 1,
+        lineWidthMinPixels: 2,
         stroked: true,
         filled: true,
-        pickable: false,
+        pickable: true,
+        opacity: Math.max(0, Math.min(1, (viewState.zoom - 11.5) / 1.0)),
+        updateTriggers: {
+          opacity: [viewState.zoom],
+          getLineColor: [subwayStations],
+        },
       }),
       new ScatterplotLayer({
         id: "venue-icons",
         data: venues,
         getPosition: (d) => [d.longitude, d.latitude],
-        getRadius: (d) => (selectedVenue?.id === d.id ? 155 : 115),
+        getRadius: (d) => (selectedVenueId === d.id ? 155 : 115),
         radiusUnits: "meters",
         getFillColor: (d) =>
-          selectedVenue?.id === d.id
+          selectedVenueId === d.id
             ? [14, 165, 233, 255]
             : [168, 85, 247, 235],
         getLineColor: [255, 255, 255, 255],
@@ -170,6 +206,10 @@ export default function TrafficMap({
         pickable: true,
         autoHighlight: true,
         highlightColor: [255, 255, 255, 80],
+        updateTriggers: {
+          getRadius: [selectedVenueId],
+          getFillColor: [selectedVenueId],
+        },
       }),
     ];
 
@@ -179,22 +219,34 @@ export default function TrafficMap({
 
     return [
       ...macroLayers,
-      new ScatterplotLayer({
-        id: "walking-radii",
-        data: walkingRadii,
-        getPosition: () => [selectedVenue.longitude, selectedVenue.latitude],
-        getRadius: (d) => d.radiusMeters,
-        radiusUnits: "meters",
-        stroked: true,
-        filled: true,
-        getFillColor: (d) => d.color,
-        getLineColor: [125, 211, 252, 130],
-        lineWidthMinPixels: 1,
-        pickable: false,
-        updateTriggers: {
-          getPosition: [selectedVenue?.id],
-        },
-      }),
+      ...(isochroneData
+        ? [
+            new GeoJsonLayer({
+              id: "venue-isochrones",
+              data: isochroneData,
+              stroked: true,
+              filled: true,
+              lineWidthMinPixels: 1,
+              getLineColor: [125, 211, 252, 180],
+              getFillColor: (feature) => {
+                const minutes = feature.properties.contour;
+
+                if (minutes === 15) {
+                  return [255, 193, 7, 24];
+                }
+
+                if (minutes === 10) {
+                  return [126, 87, 255, 35];
+                }
+
+                return [36, 195, 255, 46];
+              },
+              updateTriggers: {
+                getFillColor: [isochroneData],
+              },
+            }),
+          ]
+        : []),
       new GeoJsonLayer({
         id: "venue-station-markers",
         data: venueStations,
@@ -204,7 +256,7 @@ export default function TrafficMap({
         getLineColor: (feature) =>
           selectedStation?.stationId === feature.properties.stationId
             ? [125, 211, 252, 255]
-            : [15, 23, 42, 190],
+            : [15, 23, 42, 255],
         lineWidthMinPixels: (feature) =>
           selectedStation?.stationId === feature.properties.stationId ? 8 : 1.5,
         stroked: true,
@@ -221,9 +273,12 @@ export default function TrafficMap({
   }, [
     selectedStation?.stationId,
     selectedVenue,
+    selectedVenueId,
+    isochroneData,
     subwayLines,
     subwayStations,
     venueStations,
+    viewState.zoom,
   ]);
 
   if (!MAPBOX_TOKEN) {
@@ -279,17 +334,35 @@ export default function TrafficMap({
                 <div>${properties.totalCommuteTime} min total</div>
                 <div>${properties.walkTime} min walk + ${properties.waitTimeMins} min wait</div>
                 <div>${properties.crowdPercentage}% crowd load</div>
+                ${
+                  properties.hourlyCrowdPercentage !== null &&
+                  properties.hourlyCrowdPercentage !== undefined
+                    ? `<div>${properties.hourlyCrowdPercentage}% hourly baseline</div>`
+                    : ""
+                }
+                ${
+                  properties.crowdSource
+                    ? `<div>Source: ${properties.crowdSource}</div>`
+                    : ""
+                }
               </div>
             `,
           };
         }
 
         if (properties?.name) {
+          const ridershipCrowd = properties.displayCrowdPercentage;
+
           return {
             html: `
               <div>
                 <strong>${properties.name}</strong>
                 <div>Line(s): ${stationLines}</div>
+                ${
+                  ridershipCrowd !== undefined
+                    ? `<div>${ridershipCrowd}% hourly ridership load</div>`
+                    : ""
+                }
               </div>
             `,
           };
