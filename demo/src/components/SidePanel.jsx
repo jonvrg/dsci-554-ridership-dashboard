@@ -64,7 +64,20 @@ function StationDetail({ station }) {
   );
 }
 
-function CommuteChart({ stations, onSelectStation }) {
+function CommuteChart({ stations, timeSinceEvent, onSelectStation }) {
+  const chartStations = [...stations]
+    .sort((a, b) => a.totalCommuteTime - b.totalCommuteTime)
+    .slice(0, 6)
+    .map((station, index) => ({
+      ...station,
+      rank: index + 1,
+      shortName: `#${index + 1} ${
+        station.name.length > 14
+          ? station.name.slice(0, 14) + "..."
+          : station.name
+      }`,
+    }));
+
   function handleBarClick(data) {
     if (data?.stationId) {
       onSelectStation(data);
@@ -76,16 +89,19 @@ function CommuteChart({ stations, onSelectStation }) {
       <div className="d-flex align-items-center justify-content-between gap-3 mb-3">
         <div>
           <p className="traffic-eyebrow">Comparative analysis</p>
-          <h2>Total commute time</h2>
+          <h2>Fastest nearby stations</h2>
+          <p className="traffic-control-copy mb-0">
+            Sorted by current total time at {timeSinceEvent} min after event end.
+          </p>
         </div>
       </div>
 
       <div className="traffic-chart-wrap">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={stations} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
+          <BarChart data={chartStations} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
             <CartesianGrid stroke="#263244" vertical={false} />
             <XAxis
-              dataKey="name"
+              dataKey="shortName"
               tick={{ fill: "#b7c2d4", fontSize: 11 }}
               tickLine={false}
               axisLine={{ stroke: "#334155" }}
@@ -191,6 +207,7 @@ export default function SidePanel({
             <StationDetail station={selectedStation} />
             <CommuteChart
               stations={stations}
+              timeSinceEvent={timeSinceEvent}
               onSelectStation={onSelectStation}
             />
           </div>
