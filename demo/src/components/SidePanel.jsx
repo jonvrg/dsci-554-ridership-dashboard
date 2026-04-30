@@ -9,6 +9,8 @@ import {
   YAxis,
 } from "recharts";
 
+import { useState } from "react";
+
 function MetricTile({ label, value }) {
   return (
     <div className="traffic-metric-tile">
@@ -65,9 +67,10 @@ function StationDetail({ station }) {
 }
 
 function CommuteChart({ stations, timeSinceEvent, onSelectStation }) {
+  const [stationLimit, setStationLimit] = useState(5);
   const chartStations = [...stations]
     .sort((a, b) => a.totalCommuteTime - b.totalCommuteTime)
-    .slice(0, 6)
+    .slice(0, stationLimit)
     .map((station, index) => ({
       ...station,
       rank: index + 1,
@@ -86,7 +89,7 @@ function CommuteChart({ stations, timeSinceEvent, onSelectStation }) {
 
   return (
     <div className="traffic-card traffic-chart-card">
-      <div className="d-flex align-items-center justify-content-between gap-3 mb-3">
+      <div className="d-flex align-items-start justify-content-between gap-2 mb-3">
         <div>
           <p className="traffic-eyebrow">Comparative analysis</p>
           <h2>Fastest nearby stations</h2>
@@ -94,6 +97,16 @@ function CommuteChart({ stations, timeSinceEvent, onSelectStation }) {
             Sorted by current total time at {timeSinceEvent} min after event end.
           </p>
         </div>
+
+        <select
+          className="form-select form-select-sm traffic-venue-select"
+          style={{ width: "115px", fontSize: "0.8rem" }}
+          value={stationLimit}
+          onChange={(e) => setStationLimit(Number(e.target.value))}
+        >
+          <option value={5}>Top 5</option>
+          <option value={10}>Top 10</option>
+        </select>
       </div>
 
       <div className="traffic-chart-wrap">
