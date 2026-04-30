@@ -192,6 +192,8 @@ export default function TrafficMap({
         lineWidthMaxPixels: 9,
         pickable: false,
       }),
+
+
       new GeoJsonLayer({
         id: "macro-stations",
         data: subwayStations,
@@ -203,6 +205,8 @@ export default function TrafficMap({
 
           return [...getCrowdColor(crowdPercentage).slice(0, 3), 255];
         },
+
+
         lineWidthMinPixels: 2,
         stroked: true,
         filled: true,
@@ -213,6 +217,30 @@ export default function TrafficMap({
           getLineColor: [subwayStations],
         },
       }),
+
+      new ScatterplotLayer({
+        id: "venue-icons",
+        data: venues,
+        getPosition: (d) => [d.longitude, d.latitude],
+        getRadius: (d) => (selectedVenueId === d.id ? 100 : 45),
+        radiusUnits: "meters",
+        getFillColor: (d) =>
+          selectedVenueId === d.id
+            ? [14, 165, 233, 255]
+            : [168, 85, 247, 235],
+        getLineColor: [255, 255, 255, 255],
+        lineWidthMinPixels: 3,
+        stroked: true,
+        filled: true,
+        pickable: true,
+        autoHighlight: true,
+        highlightColor: [255, 255, 255, 80],
+        updateTriggers: {
+          getRadius: [selectedVenueId],
+          getFillColor: [selectedVenueId],
+        },
+      }),
+
       new ScatterplotLayer({
         id: "fastest-station-highlight",
         data: fastestStationFeature ? [fastestStationFeature] : [],
@@ -226,6 +254,8 @@ export default function TrafficMap({
         filled: true,
         pickable: false,
       }),
+
+
       new TextLayer({
         id: "fastest-station-label",
         data: fastestStationFeature ? [fastestStationFeature] : [],

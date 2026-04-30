@@ -285,6 +285,14 @@ export default function TrafficHub() {
         </div>
 
         <div className="legend-group border-start border-secondary ps-3 ms-1">
+          <span
+            className="legend-dot"
+            style={{ backgroundColor: "rgb(34, 211, 238)" }}
+          />{" "}
+          Fastest station
+        </div>
+
+        <div className="legend-group border-start border-secondary ps-3 ms-1">
           Taller column = higher crowd density
         </div>
       </div>
