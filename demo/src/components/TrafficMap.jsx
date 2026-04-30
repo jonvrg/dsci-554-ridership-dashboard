@@ -27,6 +27,18 @@ function getCrowdColor(crowdPercentage) {
   return [52, 211, 153, 230];
 }
 
+function getTotalTimeColor(totalCommuteTime) {
+  if (totalCommuteTime <= 15) {
+    return [52, 211, 153, 235]; 
+  }
+
+  if (totalCommuteTime <= 25) {
+    return [255, 193, 7, 230];
+  }
+
+  return [255, 69, 58, 235];
+}
+
 function add3dBuildings(map) {
   const layers = map.getStyle()?.layers || [];
   const labelLayer = layers.find(
@@ -252,7 +264,7 @@ export default function TrafficMap({
         data: venueStations,
         pointRadiusUnits: "meters",
         getPointRadius: (feature) => 58 + feature.properties.crowdPercentage * 0.55,
-        getFillColor: (feature) => getCrowdColor(feature.properties.crowdPercentage),
+        getFillColor: (feature) => getTotalTimeColor(feature.properties.totalCommuteTime),
         getLineColor: (feature) =>
           selectedStation?.stationId === feature.properties.stationId
             ? [125, 211, 252, 255]

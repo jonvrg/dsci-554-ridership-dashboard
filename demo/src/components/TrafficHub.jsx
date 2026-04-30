@@ -185,33 +185,33 @@ export default function TrafficHub() {
           Subway Line
         </div>
         <div className="legend-group border-start border-secondary ps-3 ms-1 d-flex gap-3">
+        <span
+          className="small text-uppercase"
+          style={{ color: "#ffffff", letterSpacing: "0.5px" }}
+        >
+          Total Walk + Wait Time:
+        </span>
+        <div>
           <span
-            className="small text-uppercase"
-            style={{ color: "#ffffff", letterSpacing: "0.5px" }}
-          >
-            Station Crowding:
-          </span>
-          <div>
-            <span
-              className="legend-dot"
-              style={{ backgroundColor: "rgb(255, 69, 58)" }}
-            />{" "}
-            Heavy
-          </div>
-          <div>
-            <span
-              className="legend-dot"
-              style={{ backgroundColor: "rgb(255, 193, 7)" }}
-            />{" "}
-            Moderate
-          </div>
-          <div>
-            <span
-              className="legend-dot"
-              style={{ backgroundColor: "rgb(52, 211, 153)" }}
-            />{" "}
-            Light
-          </div>
+            className="legend-dot"
+            style={{ backgroundColor: "rgb(52, 211, 153)" }}
+          />{" "}
+          ≤15 min
+        </div>
+        <div>
+          <span
+            className="legend-dot"
+            style={{ backgroundColor: "rgb(255, 193, 7)" }}
+          />{" "}
+          16–25 min
+        </div>
+        <div>
+          <span
+            className="legend-dot"
+            style={{ backgroundColor: "rgb(255, 69, 58)" }}
+          />{" "}
+          25+ min
+        </div>
         </div>
       </div>
 
