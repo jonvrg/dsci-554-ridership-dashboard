@@ -23,7 +23,7 @@ export default function VenueSelector({
 
     return () => document.removeEventListener("pointerdown", handlePointerDown);
   }, []);
-
+  
   const filteredVenues = useMemo(() => {
     const normalizedQuery = inputValue.trim().toLowerCase();
 
