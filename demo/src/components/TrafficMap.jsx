@@ -3,7 +3,6 @@ import { FlyToInterpolator } from "@deck.gl/core";
 import DeckGL from "@deck.gl/react";
 import { GeoJsonLayer, ColumnLayer, ScatterplotLayer, TextLayer } from "@deck.gl/layers";
 import Map from "react-map-gl/mapbox";
-import { venues } from "../mockData";
 
 const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN;
 
@@ -91,12 +90,14 @@ export default function TrafficMap({
   subwayLines,
   subwayStations,
   venueStations,
+  venues,
   onSelectVenue,
   onSelectStation,
 }) {
   const [viewState, setViewState] = useState(macroViewState);
   const [isochroneData, setIsochroneData] = useState(null);
   const selectedVenueId = selectedVenue?.id;
+  const selectedStationId = selectedStation?.stationId || null;
 
   useEffect(() => {
     let animationFrameId;
@@ -337,8 +338,8 @@ export default function TrafficMap({
           highlightColor: [255, 255, 255, 70],
         
           updateTriggers: {
-            getFillColor: [venueStations. fastestStationId],
-            getElevation: [venueStations]
+            getFillColor: [venueStations, fastestStationId],
+            getElevation: [venueStations],
           },
         }),
         new ScatterplotLayer({
@@ -361,9 +362,30 @@ export default function TrafficMap({
             getPosition: [fastestStationId],
           },
         }),
+        new ScatterplotLayer({
+          id: "selected-station-halo",
+          data: selectedStationId
+            ? venueStations.features.filter(
+                (feature) =>
+                  feature.properties.stationId === selectedStationId,
+              )
+            : [],
+          getPosition: (feature) => feature.geometry.coordinates,
+          getRadius: 125,
+          radiusUnits: "meters",
+          getFillColor: [125, 211, 252, 36],
+          getLineColor: [255, 255, 255, 255],
+          lineWidthMinPixels: 6,
+          stroked: true,
+          filled: true,
+          pickable: false,
+          updateTriggers: {
+            getPosition: [selectedStationId],
+          },
+        }),
     ];
   }, [
-    selectedStation?.stationId,
+    selectedStationId,
     selectedVenue,
     selectedVenueId,
     fastestStationFeature,
@@ -372,6 +394,7 @@ export default function TrafficMap({
     subwayLines,
     subwayStations,
     venueStations,
+    venues,
     viewState.zoom,
   ]);
 

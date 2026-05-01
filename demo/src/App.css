@@ -620,9 +620,78 @@ body {
   color: #f8fafc;
 }
 
+.traffic-venue-select::placeholder {
+  color: #ffffff;
+  opacity: 1;
+}
+
 .traffic-venue-select:focus {
   border-color: #38bdf8;
   box-shadow: 0 0 0 0.2rem rgba(56, 189, 248, 0.18);
+}
+
+.traffic-venue-combobox {
+  position: relative;
+}
+
+.traffic-venue-clear {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  width: 24px;
+  height: 24px;
+  transform: translateY(-50%);
+  border: 1px solid rgba(148, 163, 184, 0.36);
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.9);
+  color: #cbd5e1;
+  font-size: 0.82rem;
+  line-height: 1;
+}
+
+.traffic-venue-menu {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  max-height: 280px;
+  overflow-y: auto;
+  border: 1px solid rgba(125, 211, 252, 0.26);
+  border-radius: 8px;
+  background: rgba(2, 6, 23, 0.98);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.38);
+  padding: 6px;
+}
+
+.traffic-venue-option {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #f8fafc;
+  padding: 8px 10px;
+  text-align: left;
+}
+
+.traffic-venue-option:hover,
+.traffic-venue-option.is-selected {
+  background: rgba(56, 189, 248, 0.16);
+}
+
+.traffic-venue-option small {
+  color: #94a3b8;
+  white-space: nowrap;
+}
+
+.traffic-venue-empty {
+  padding: 10px;
+  color: #94a3b8;
+  font-size: 0.88rem;
 }
 
 .traffic-side-panel {

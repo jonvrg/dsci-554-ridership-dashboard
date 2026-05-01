@@ -33,9 +33,12 @@ export default function AlertsIndicator() {
   }
 
   useEffect(() => {
-    loadAlerts();
+    const initialLoadId = setTimeout(loadAlerts, 0);
     intervalRef.current = setInterval(loadAlerts, REFRESH_MS);
-    return () => clearInterval(intervalRef.current);
+    return () => {
+      clearTimeout(initialLoadId);
+      clearInterval(intervalRef.current);
+    };
   }, []);
 
   if (!data) return null;

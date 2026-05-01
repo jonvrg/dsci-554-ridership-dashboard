@@ -8,9 +8,8 @@ import {
   normalizeSubwayStops,
   subwayRoutesUrl,
   subwayStopsUrl,
-  venues,
 } from "../mockData";
-import { dailyRidershipUrl } from "../dataUrls";
+import { dailyRidershipUrl, venuesUrl } from "../dataUrls";
 import { loadRidershipLookup } from "../ridershipLookup";
 import AlertsIndicator from "./AlertsIndicator";
 import SidePanel from "./SidePanel";
@@ -24,6 +23,7 @@ export default function TrafficHub() {
   const [selectedStationId, setSelectedStationId] = useState(null);
   const [timeSinceEvent, setTimeSinceEvent] = useState(0);
   const [stationDisplayLimit, setStationDisplayLimit] = useState("5");
+  const [venues, setVenues] = useState([]);
 
   const [baseSubwayStops, setBaseSubwayStops] = useState(emptySubwayStations);
   const [subwayLines, setSubwayLines] = useState(emptySubwayLines);
@@ -44,7 +44,7 @@ export default function TrafficHub() {
   const enrichedStationGeoJson = useMemo(
     () =>
       selectedVenue
-        ? enrichStationData(subwayStations, selectedVenue.id, timeSinceEvent)
+        ? enrichStationData(subwayStations, selectedVenue, timeSinceEvent)
         : emptySubwayStations,
     [selectedVenue, subwayStations, timeSinceEvent],
   );
@@ -108,9 +108,16 @@ export default function TrafficHub() {
         const isWeekend = [0, 6].includes(now.getDay());
         const hour = now.getHours();
 
-        const [routesResponse, stopsResponse, lookup, dailyResp] = await Promise.all([
+        const [
+          routesResponse,
+          stopsResponse,
+          venuesResponse,
+          lookup,
+          dailyResp,
+        ] = await Promise.all([
           fetch(subwayRoutesUrl),
           fetch(subwayStopsUrl),
+          fetch(venuesUrl),
           loadRidershipLookup(hour, isWeekend).catch(() => null),
           fetch(dailyRidershipUrl).catch(() => null),
         ]);
@@ -127,10 +134,25 @@ export default function TrafficHub() {
           );
         }
 
-        const [routesGeoJson, stopsGeoJson] = await Promise.all([
+        if (!venuesResponse.ok) {
+          throw new Error(`Venues failed to load (${venuesResponse.status})`);
+        }
+
+        const [routesGeoJson, stopsGeoJson, venuesGeoJson] = await Promise.all([
           routesResponse.json(),
           stopsResponse.json(),
+          venuesResponse.json(),
         ]);
+        const parsedVenues = (venuesGeoJson.features || [])
+          .map((feature) => ({
+            id: feature.properties.id,
+            name: feature.properties.name,
+            shortName: feature.properties.shortName,
+            context: feature.properties.context,
+            longitude: feature.geometry.coordinates[0],
+            latitude: feature.geometry.coordinates[1],
+          }))
+          .sort((a, b) => a.name.localeCompare(b.name));
 
         let avgRiders = null;
         if (dailyResp?.ok) {
@@ -146,6 +168,7 @@ export default function TrafficHub() {
         if (isMounted) {
           setSubwayLines(normalizeSubwayRoutes(routesGeoJson));
           setBaseSubwayStops(normalizeSubwayStops(stopsGeoJson));
+          setVenues(parsedVenues);
           setLineLoadState("ready");
           setStationLoadState("ready");
           setRidershipLookup(lookup);
@@ -158,6 +181,7 @@ export default function TrafficHub() {
         if (isMounted) {
           setSubwayLines(emptySubwayLines);
           setBaseSubwayStops(emptySubwayStations);
+          setVenues([]);
           setLineLoadState("error");
           setStationLoadState("error");
           setRidershipLoadState("error");
@@ -192,6 +216,7 @@ export default function TrafficHub() {
         subwayLines={subwayLines}
         subwayStations={subwayStations}
         venueStations={visibleVenueStationGeoJson}
+        venues={venues}
         onSelectVenue={(venue) => selectVenue(venue.id)}
         onSelectStation={(station) => setSelectedStationId(station.stationId)}
       />
@@ -224,6 +249,7 @@ export default function TrafficHub() {
         </p>
 
         <VenueSelector
+          venues={venues}
           selectedVenueId={selectedVenueId}
           onSelectVenue={selectVenue}
         />
@@ -287,7 +313,7 @@ export default function TrafficHub() {
               className="legend-dot"
               style={{ backgroundColor: "rgb(52, 211, 153)" }}
             />{" "}
-            ≤15 min
+            &lt;=15 min
           </div>
 
           <div>
@@ -295,7 +321,7 @@ export default function TrafficHub() {
               className="legend-dot"
               style={{ backgroundColor: "rgb(255, 193, 7)" }}
             />{" "}
-            16–25 min
+            16-25 min
           </div>
 
           <div>
