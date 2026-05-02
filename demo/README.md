@@ -6,11 +6,14 @@ Users can search for an event venue, fly into a detailed 3D map view, inspect re
 
 ## Screenshots
 
-![Traffic Hub Main View](./public/transitvis_mainpage.png)
+1. **Traffic Hub Main View**
+   ![Traffic Hub Main View](./public/transitvis_mainpage.png)
 
-![Venue Selection](./public/transitvis_venue_selection.png)
+2. **Venue Selection**
+   ![Venue Selection](./public/transitvis_venue_selection.png)
 
-![Isochrone Drilldown/Analysis](./public/transitvis_isochrone_analysis.png)
+3. **Isochrone Drilldown/Analysis**
+   ![Isochrone Drilldown/Analysis](./public/transitvis_isochrone_analysis.png)
 
 ## Features
 
