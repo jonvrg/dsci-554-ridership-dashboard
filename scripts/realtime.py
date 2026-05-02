@@ -39,6 +39,8 @@ from google.transit import gtfs_realtime_pb2
 _ROOT = Path(__file__).parent.parent
 _TRAINS_FILE = _ROOT / "Data" / "processed" / "realtime_trains.json"
 _ALERTS_FILE = _ROOT / "Data" / "processed" / "service_alerts.json"
+_DEMO_ALERTS_FILE = Path.home() / "project-team-20" / "demo" / "public" / "data" / "service_alerts.json"
+_DEMO_TRAINS_FILE = Path.home() / "project-team-20" / "demo" / "public" / "data" / "realtime_trains.json"
 
 # --- Config ---
 MTA_API_KEY = os.environ.get("MTA_API_KEY", "")
@@ -167,6 +169,9 @@ def fetch_trains(save: bool = True) -> dict:
         _TRAINS_FILE.parent.mkdir(exist_ok=True)
         with open(_TRAINS_FILE, "w") as f:
             json.dump(output, f, indent=2)
+        if _DEMO_TRAINS_FILE.parent.exists():
+            with open(_DEMO_TRAINS_FILE, "w") as f:
+                json.dump(output, f, indent=2)
     return output
 
 
@@ -232,6 +237,9 @@ def fetch_alerts(save: bool = True) -> dict:
         _ALERTS_FILE.parent.mkdir(exist_ok=True)
         with open(_ALERTS_FILE, "w") as f:
             json.dump(output, f, indent=2)
+        if _DEMO_ALERTS_FILE.parent.exists():
+            with open(_DEMO_ALERTS_FILE, "w") as f:
+                json.dump(output, f, indent=2)
     return output
 
 
