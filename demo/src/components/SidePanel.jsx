@@ -11,6 +11,9 @@ import {
 
 import { useState } from "react";
 
+/*
+ * Small reusable KPI tile used by the selected-station detail card.
+ */
 function MetricTile({ label, value }) {
   return (
     <div className="traffic-metric-tile">
@@ -20,6 +23,11 @@ function MetricTile({ label, value }) {
   );
 }
 
+/*
+ * Shows metrics for the station currently selected from the map or chart. If no
+ * explicit station has been clicked, TrafficHub passes the fastest station as
+ * the default focus.
+ */
 function StationDetail({ station }) {
   if (!station) {
     return (
@@ -66,6 +74,11 @@ function StationDetail({ station }) {
   );
 }
 
+/*
+ * Comparative stacked bar chart for nearby stations. The chart sorts by total
+ * commute time and supports clicking either bar segment to sync the selected
+ * station back to the side panel and map halo.
+ */
 function CommuteChart({ stations, timeSinceEvent, onSelectStation }) {
   const [stationLimit, setStationLimit] = useState(5);
   const chartStations = [...stations]
@@ -81,6 +94,10 @@ function CommuteChart({ stations, timeSinceEvent, onSelectStation }) {
       }`,
     }));
 
+  /*
+   * Recharts passes the clicked station datum into the bar handler, which keeps
+   * the chart interaction aligned with the map click behavior.
+   */
   function handleBarClick(data) {
     if (data?.stationId) {
       onSelectStation(data);
@@ -176,6 +193,10 @@ export default function SidePanel({
   onSelectStation,
   onClose,
 }) {
+  /*
+   * The side panel is hidden until a venue is selected. Once open, it owns the
+   * drilldown controls and analytics while TrafficHub keeps the actual state.
+   */
   return (
     <aside className={`traffic-side-panel ${selectedVenue ? "is-open" : ""}`}>
       {selectedVenue && (

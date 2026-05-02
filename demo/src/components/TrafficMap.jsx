@@ -6,6 +6,10 @@ import Map from "react-map-gl/mapbox";
 
 const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN;
 
+/*
+ * Initial wide camera used before a venue is selected. TrafficMap owns view
+ * state locally so pan/zoom interactions do not re-render the analytics panel.
+ */
 const macroViewState = {
   latitude: 40.758,
   longitude: -73.9855,
@@ -14,6 +18,10 @@ const macroViewState = {
   bearing: 18,
 };
 
+/*
+ * Shared color scales for station crowding and total commute time. These values
+ * are mirrored by the map legend in TrafficHub.
+ */
 function getCrowdColor(crowdPercentage) {
   if (crowdPercentage > 85) {
     return [255, 69, 58, 235];
@@ -38,6 +46,10 @@ function getTotalTimeColor(totalCommuteTime) {
   return [255, 69, 58, 235];
 }
 
+/*
+ * Adds Mapbox's native building extrusion layer after the style loads. Deck.gl
+ * renders analysis layers above this 3D city context.
+ */
 function add3dBuildings(map) {
   const layers = map.getStyle()?.layers || [];
   const labelLayer = layers.find(
@@ -99,6 +111,11 @@ export default function TrafficMap({
   const selectedVenueId = selectedVenue?.id;
   const selectedStationId = selectedStation?.stationId || null;
 
+  /*
+   * Camera transitions are controlled through Deck.gl view state rather than
+   * direct map.flyTo calls. This avoids controller conflicts and keeps venue
+   * selection snappy.
+   */
   useEffect(() => {
     let animationFrameId;
 
@@ -133,6 +150,10 @@ export default function TrafficMap({
     return () => cancelAnimationFrame(animationFrameId);
   }, [selectedVenue]);
 
+  /*
+   * Real walking reachability polygons come from the Mapbox Isochrone API. When
+   * no venue is active, the layer data is cleared so the macro map stays clean.
+   */
   useEffect(() => {
     if (!selectedVenue || !MAPBOX_TOKEN) {
       const resetFrameId = requestAnimationFrame(() => {
@@ -170,6 +191,10 @@ export default function TrafficMap({
     };
   }, [selectedVenue]);
 
+  /*
+   * The fastest station is recalculated from the currently visible venue station
+   * set and reused by both the 3D column color and cyan map callout.
+   */
   const fastestStationFeature = useMemo(() => {
     if (!venueStations?.features?.length) {
       return null;
@@ -182,6 +207,11 @@ export default function TrafficMap({
   
   const fastestStationId = fastestStationFeature?.properties.stationId || null;
 
+  /*
+   * Deck.gl layer assembly. Macro layers are always present; venue-specific
+   * isochrones, 3D station columns, and selection halos are added only after the
+   * user drills into a venue.
+   */
   const layers = useMemo(() => {
     const macroLayers = [
       new GeoJsonLayer({
@@ -398,6 +428,10 @@ export default function TrafficMap({
     viewState.zoom,
   ]);
 
+  /*
+   * The fallback keeps the route useful during setup and makes the missing
+   * Mapbox token obvious instead of showing a blank canvas.
+   */
   if (!MAPBOX_TOKEN) {
     return (
       <div className="traffic-map-fallback">
@@ -413,6 +447,10 @@ export default function TrafficMap({
     );
   }
 
+  /*
+   * DeckGL wraps the Mapbox map. Click handlers convert Deck.gl picked objects
+   * back into the flat station/venue objects expected by TrafficHub state.
+   */
   return (
     <DeckGL
       controller

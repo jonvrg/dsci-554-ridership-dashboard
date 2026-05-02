@@ -19,6 +19,11 @@ import VenueSelector from "./VenueSelector";
 export default function TrafficHub() {
   const mapRef = useRef(null);
 
+  /*
+   * Define top-level UI state lives here so map clicks, dropdown selection, chart
+   * clicks, and the side panel all stay synchronized around one selected venue
+   * and station.
+   */
   const [selectedVenueId, setSelectedVenueId] = useState(null);
   const [selectedStationId, setSelectedStationId] = useState(null);
   const [timeSinceEvent, setTimeSinceEvent] = useState(0);
@@ -33,6 +38,11 @@ export default function TrafficHub() {
   const [ridershipLoadState, setRidershipLoadState] = useState("loading");
   const [dailyAvgRiders, setDailyAvgRiders] = useState(null);
 
+  /*
+   * Normalize raw station GeoJSON into the shared station contract used by both
+   * Deck.gl and the analytics panel. Ridership lookup values become each
+   * station's baseline display crowding.
+   */
   const subwayStations = useMemo(
     () => applyRidershipLookupToStations(baseSubwayStops, ridershipLookup),
     [baseSubwayStops, ridershipLookup],
@@ -41,6 +51,10 @@ export default function TrafficHub() {
   const selectedVenue =
     venues.find((venue) => venue.id === selectedVenueId) || null;
 
+  /*
+   * Injects venue-relative walk time, wait time, crowding,
+   * and total commute values based on the selected venue and time slider.
+   */
   const enrichedStationGeoJson = useMemo(
     () =>
       selectedVenue
@@ -49,6 +63,10 @@ export default function TrafficHub() {
     [selectedVenue, subwayStations, timeSinceEvent],
   );
 
+  /*
+   * Keep a full analysis set for the side panel, then derive a display-limited
+   * set for the map so the selected venue does not become visually overloaded.
+   */
   const venueStationGeoJson = useMemo(
     () => ({
       type: "FeatureCollection",
@@ -99,6 +117,11 @@ export default function TrafficHub() {
     fastestStation ||
     null;
 
+  /*
+   * Load the local transit network, local venues, ridership lookup, and daily
+   * ridership summary in one startup pass. Each fetch feeds a different layer of
+   * the dashboard, so the load-state copy can report partial failures clearly.
+   */
   useEffect(() => {
     let isMounted = true;
 
@@ -196,6 +219,10 @@ export default function TrafficHub() {
     };
   }, []);
 
+  /*
+   * Venue changes reset dependent station state so dropdown selection and map
+   * icon clicks behave identically.
+   */
   function selectVenue(venueId) {
     setSelectedVenueId(venueId || null);
     setSelectedStationId(null);
@@ -207,6 +234,10 @@ export default function TrafficHub() {
     setSelectedStationId(null);
   }
 
+  /*
+   * TrafficHub only orchestrates data and state. The map, controls, alerts, and
+   * side panel are split into focused components below.
+   */
   return (
     <main className="traffic-shell">
       <TrafficMap

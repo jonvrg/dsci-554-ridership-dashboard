@@ -3,6 +3,10 @@ import { serviceAlertsUrl } from "../dataUrls";
 
 const REFRESH_MS = 60_000;
 
+/*
+ * Small formatting helpers for the alert pill. The component keeps the alert
+ * data shape out of the JSX and maps disruption count to visual severity.
+ */
 function minutesAgo(isoString) {
   if (!isoString) return null;
   const diff = Math.floor((Date.now() - new Date(isoString).getTime()) / 60_000);
@@ -22,6 +26,11 @@ export default function AlertsIndicator() {
   const [open, setOpen] = useState(false);
   const intervalRef = useRef(null);
 
+  /*
+   * Service alerts are loaded from the public data URL and refreshed on a
+   * lightweight interval. Failures are intentionally quiet because alerts are
+   * helpful context, not a blocker for the core map experience.
+   */
   async function loadAlerts() {
     try {
       const resp = await fetch(serviceAlertsUrl);
@@ -32,6 +41,10 @@ export default function AlertsIndicator() {
     }
   }
 
+  /*
+   * Start one immediate fetch and then keep the badge fresh while the component
+   * is mounted. The cleanup prevents orphaned timers after navigation.
+   */
   useEffect(() => {
     const initialLoadId = setTimeout(loadAlerts, 0);
     intervalRef.current = setInterval(loadAlerts, REFRESH_MS);
@@ -47,6 +60,10 @@ export default function AlertsIndicator() {
   const { pill, dot } = alertColor(count);
   const updated = minutesAgo(data.fetched_at);
 
+  /*
+   * The collapsed state is a quick health badge. Opening it reveals route-level
+   * details when the alerts payload contains active disruptions.
+   */
   return (
     <div className="alerts-indicator">
       <button

@@ -12,6 +12,10 @@ export default function VenueSelector({
   const [isOpen, setIsOpen] = useState(false);
   const inputValue = selectedVenue ? selectedVenue.name : query;
 
+  /*
+   * Close the custom dropdown when the user clicks elsewhere. This mimics the
+   * behavior of a native select while preserving searchable input.
+   */
   useEffect(() => {
     function handlePointerDown(event) {
       if (!wrapperRef.current?.contains(event.target)) {
@@ -24,6 +28,10 @@ export default function VenueSelector({
     return () => document.removeEventListener("pointerdown", handlePointerDown);
   }, []);
   
+  /*
+   * Filter against the loaded venue database. When a venue is selected, the
+   * input displays its full name but the opened menu still shows the full list.
+   */
   const filteredVenues = useMemo(() => {
     const normalizedQuery = inputValue.trim().toLowerCase();
 
@@ -36,6 +44,10 @@ export default function VenueSelector({
     );
   }, [inputValue, selectedVenue?.name, venues]);
 
+  /*
+   * Selection and clearing both delegate state ownership to TrafficHub so map
+   * camera movement, station enrichment, and side-panel visibility remain in sync.
+   */
   function selectVenue(venue) {
     onSelectVenue(venue.id);
     setQuery(venue.name);
