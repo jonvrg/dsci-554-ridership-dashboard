@@ -4,8 +4,8 @@
 
 ## PROJECT INFORMATION
 
-- Project title: Visualizing Public Transport Efficiency Across Cities
-- Group name: TransitVis
+- Project title: Multi-Scale Post-Event Transit Visualization with Isochrone-Based Reachability and Congestion Analysis in New York City
+- Group name: TransitVis - Traffic Hub
 - Team members:
   1. Brandon Lequang - blequang@usc.edu
   2. Jonathan Vergonio - vergonio@usc.edu
@@ -17,10 +17,12 @@
 Make sure the links are accessible.
 
 - [x] [Paper PDF](paper/DSCI_554_Final_Submission__LNCS_Format_.pdf) and [Paper Overleaf URL](https://www.overleaf.com/read/tdvhsqkbxydx#24e89d)
-- [x] [Demonstration URL (Github.io)](demo) and [Demonstration README/Documentation](demo/README.md)
+- [x] [Demonstration URL (Github.io)](https://dsci-554.github.io/project-team-20/) and [Demonstration README/Documentation](demo/README.md)
+  - Link: https://dsci-554.github.io/project-team-20/
 - [X] [YouTube video Link](https://www.youtube.com/watch?v=0mg7PhiR02k) 
   - Link: https://www.youtube.com/watch?v=0mg7PhiR02k
-- [x] [Presentation URL](presentation-pdf-url)
+- [x] [Presentation URL](https://docs.google.com/presentation/d/1oaVzfg3Ddck5EmcqwaZ2-Z41JvwCrmdO/edit?usp=sharing&ouid=115333953499927789132&rtpof=true&sd=true)
+  - Link: https://docs.google.com/presentation/d/1oaVzfg3Ddck5EmcqwaZ2-Z41JvwCrmdO/edit?usp=sharing&ouid=115333953499927789132&rtpof=true&sd=true
 
 ## TEAM CONTRIBUTIONS
 
