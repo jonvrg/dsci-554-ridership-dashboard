@@ -29,22 +29,22 @@ Make sure the links are accessible.
 Provide contributions in 250 characters or fewer next to each team member. List the team leader for each artifact first.
 
 - Paper:
-  1. Team Lead - Brandon Lequang: Found Data sources and Worked on Data Section
-  2. Jonathan Vergonio: Worked on Design/Implementation, Figma Wireframe, and Usage Scenarios and Results section
-  3. Kevin Bui: Worked on Related Work, Conclusion, and References Section
+  1. Team Lead - Kevin Bui: Finalized Submission file, Worked on Related Work, Conclusion, and References Section 
+  2. Brandon Lequang: Found Data sources and Worked on Data Section
+  3. Jonathan Vergonio: Worked on Design/Implementation, and Usage Scenarios and Results section
   4. Sam Kartiganer: Worked on Abstract and Introduction Section
 - Demonstration:
-  1. Team Lead - Jonathan Vergonio: Translated Figma Wireframe into React app, provided placeholder text
-  2. Brandon Lequang: Discussed initial plan for implementation
-  3. Kevin Bui: Discussed initial plan for implementation
-  4. Sam Kartiganer: Discussed initial plan for implementation
+  1.  Team Lead - Brandon Lequang: Discussed initial plan for implementation, worked on new UI and implementing MApbox
+  2. Jonathan Vergonio: Translated Figma Wireframe into React app, worked on 3D column layers, refined encodings, worked on stacked bar chart
+  3. Kevin Bui: Refined encodings, discussed improvements for overall UI and congesiton dashboard
+  4. Sam Kartiganer: Data ingestion, looked into MTA Ridership/Turnstile data, Implemented safety data and information
 - YouTube video:
-  1. member-name:
-  2. member-name:
-  3. member-name:
-  4. member-name:
+  1. Team Lead - Jonathan Vergonio: Recorded video, discussed encodings and deployed github.io link
+  2. Kevin Bui: Discussed refining encodings
+  3. Sam Kartiganer: Discussed data ingestion
+  4. Brandon Lequang: Discussed purpose, functionality and design
 - Presentation:
-  1. member-name:
-  2. member-name:
-  3. member-name:
-  4. member-name:
+  1. Team Lead - Jonathan Vergonio: Added videos to presentation, worked on Contribution and data visualization challenges
+  2. Kevin Bui: Worked on Contribution sections
+  3. Sam Kartiganer: Worked on data ingestion, future work/limitations
+  4. Brandon Lequang: Worked on data visualization challenges sections
