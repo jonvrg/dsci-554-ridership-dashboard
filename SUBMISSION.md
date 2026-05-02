@@ -16,7 +16,7 @@
 
 Make sure the links are accessible.
 
-- [x] [Paper PDF](paper/DSCI_554_Final_Submission__LNCS_Format_.pdf) and [Paper Overleaf URL](https://www.overleaf.com/read/tdvhsqkbxydx#24e89d)
+- [x] [Paper PDF](paper/FinalReport-TransitVisualization.pdf) and [Paper Overleaf URL](https://www.overleaf.com/read/tdvhsqkbxydx#24e89d)
 - [x] [Demonstration URL (Github.io)](https://dsci-554.github.io/project-team-20/) and [Demonstration README/Documentation](demo/README.md)
   - Link: https://dsci-554.github.io/project-team-20/
 - [X] [YouTube video Link](https://www.youtube.com/watch?v=0mg7PhiR02k) 
