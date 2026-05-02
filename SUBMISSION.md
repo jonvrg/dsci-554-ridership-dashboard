@@ -18,7 +18,8 @@ Make sure the links are accessible.
 
 - [x] [Paper PDF](paper/DSCI_554_Final_Submission__LNCS_Format_.pdf) and [Paper Overleaf URL](https://www.overleaf.com/read/tdvhsqkbxydx#24e89d)
 - [x] [Demonstration URL (Github.io)](demo) and [Demonstration README/Documentation](demo/README.md)
-- [X] [YouTube video Link](https://www.youtube.com/watch?v=0mg7PhiR02k)
+- [X] [YouTube video Link](https://www.youtube.com/watch?v=0mg7PhiR02k) 
+  - Link: https://www.youtube.com/watch?v=0mg7PhiR02k
 - [x] [Presentation URL](presentation-pdf-url)
 
 ## TEAM CONTRIBUTIONS
