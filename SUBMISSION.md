@@ -16,11 +16,11 @@
 
 Make sure the links are accessible.
 
-- [x] [Paper PDF](paper/DSCI_554_Final_Submission_LNCS_Format.pdf) and [Paper Overleaf URL](https://www.overleaf.com/read/tdvhsqkbxydx#24e89d)
-- [x] [Demonstration URL (Github.io)](https://dsci-554.github.io/project-team-20/#/) and [Demonstration README/Documentation](demo/README.md)
+- [x] [Paper PDF](paper/DSCI_554_Final_Submission__LNCS_Format_.pdf) and [Paper Overleaf URL](https://www.overleaf.com/read/tdvhsqkbxydx#24e89d)
+- [x] [Demonstration URL (Github.io)](demo) and [Demonstration README/Documentation](demo/README.md)
 - [x] [Figma Wireframe](wireframe/)
 - [ ] [YouTube video Link](youtube-video-url)
-- [ ] [Presentation URL](presentation-pdf-url)
+- [x] [Presentation URL](presentation-pdf-url)
 
 ## TEAM CONTRIBUTIONS
 
