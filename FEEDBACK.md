@@ -1,5 +1,7 @@
 # FEEDBACK
 
+🌟 Excellent work — outstanding job overall!
+
 ## 1. Paper: Organization & Presentation (15 pts)
  - Keywords missing (-1 pts)
 - No roadmap paragraph (-1 pts)
@@ -21,4 +23,9 @@
 ## 6. Presentation (15 pts)
 ✅ Good job!
 
-**Score: 94.5**
+---
+**Raw Score:** 92
+**Competitive Adjustment:** +2.5
+**Final Adjusted Score: 94.5**
+
+> *Note: The competitive adjustment normalizes scores relative to the top performing projects in the cohort.*
