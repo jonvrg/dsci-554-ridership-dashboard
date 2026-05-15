@@ -1,25 +1,24 @@
 # FEEDBACK
 
-## Paper: Organization & Presentation (15 pts)
-- Clearly written (-1pt): captions are minimal and don't explain what the reader should notice
-- Professionally presented (-2pt): many bullet points, phrases that need to be expanded.
+## 1. Paper: Organization & Presentation (15 pts)
+ - Keywords missing (-1 pts)
+- No roadmap paragraph (-1 pts)
+- Non-standard outline: no conclusion (-1 pts)
 
-## Paper: Purpose & Contribution (20 pts)
-- Visualization challenges are clearly articulated (-4pts): challenges mentioned are not visualization specific
-- Limitations and future work are thoughtfully discussed. (-4pts): While present, they are very brief and limited.
+## 2. Paper: Purpose & Contribution (20 pts)
+- Visualization challenge(s) are not clearly articulated (-1 pts)
+ - No papers on visualization cited (-2 pts)
 
+## 3. Paper: Methodology & Implementation (20 pts)
+- The design process is not well-explained and justified (-1 pt)
 
-## Paper: Methodology & Implementation (20 pts)
-- The design process is well-explained and justified: not discussed (-5pt)
-- The implementation process is well-explained and justified: libs are listed but not justified, the reader would not be able to reproduce (-5pt)
-- Visual display demonstrates sound technical decisions: not implemented at this time (-5pt)
-- Visual display demonstrates sound design decisions: not implemented at this time (-5pt)
+## 4. Project Repository (15 pts)
+- App should be at the top level (-1 pts)
 
-## Project Repository (20 pts)
-- The codebase is well-structured (-2pt): All components are defined inline in `App.jsx`, empty component files, skeleton code
+## 5. Video Demo (15 pts)
+✅ Good job!
 
-## Video Demo (10 pts)
-- not available at this time (-10 pts)
+## 6. Presentation (15 pts)
+✅ Good job!
 
-## Presentation (15 pts)
-- not available at this time (-15 pts)
+**Score: 94.5**
